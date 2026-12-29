@@ -1,0 +1,5 @@
+build/
+__pycache__/
+# Clés de signature : à garder en lieu sûr, jamais dans le dépôt
+*.jks
+*.keystore

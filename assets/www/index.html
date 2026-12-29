@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ampli Local</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <span id="lamp" class="lamp" aria-hidden="true"></span>
+  <div class="who">
+    <strong id="amp-name">Ampli Local</strong>
+    <span id="amp-status" role="status">Non connecté</span>
+  </div>
+  <button id="link-button" class="quiet" hidden>Déconnecter</button>
+</header>
+
+<main>
+  <section id="view-amp"></section>
+  <section id="view-presets" hidden></section>
+  <section id="view-log" hidden></section>
+</main>
+
+<nav id="tabs" aria-label="Sections">
+  <button data-view="amp" aria-current="page">Son</button>
+  <button data-view="presets">Mes presets</button>
+  <button data-view="log">Journal</button>
+</nav>
+
+<div id="sheet" hidden>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
+</div>
+<div id="toast" role="alert" hidden></div>
+
+<script src="protocol.js"></script>
+<script src="engine.js"></script>
+<script src="catalog.js"></script>
+<script src="art.js"></script>
+<script src="logos.js"></script>
+<script src="presets.js"></script>
+<script src="simulator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
