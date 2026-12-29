@@ -2,7 +2,7 @@
 
 # Ampli Local
 
-A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.22.
+A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.23.
 
 The goal is to keep the amp usable even if the original app or its servers disappear one day.
 

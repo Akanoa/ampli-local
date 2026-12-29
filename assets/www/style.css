@@ -203,6 +203,9 @@ input[type="range"]:active::-webkit-slider-thumb { border-color: var(--amber); }
 }
 
 /* ---------- presets du téléphone ---------- */
+.rows { margin-top: 18px; }
+.filter { margin-top: 18px; }
+.filter + .rows { margin-top: 0; }
 .panel .row { background: var(--raised); }
 .row { display: flex; align-items: center; width: 100%; padding: 8px 12px; text-align: left; margin-bottom: 8px; background: var(--panel); }
 .row strong { display: block; overflow-wrap: anywhere; }

@@ -3,6 +3,18 @@
 The `APK` workflow publishes the section of the current version as a release.
 Le workflow `APK` publie la section de la version en cours dans les « Releases ».
 
+## 0.23
+
+- My presets: your list now comes first, with a line explaining the page
+- Import, export, copy and recover are grouped under one button, each with an explanation
+
+**En français**
+
+- Mes presets : votre liste passe en premier, avec une phrase qui explique la page
+- Importer, exporter, copier et récupérer sont regroupés sous un seul bouton, avec une explication pour chacun
+
+Test version: checked with a simulated amp, not yet with a real Spark 40.
+
 ## 0.22
 
 - The third tab is now Options: language, about, and the developer log under Advanced

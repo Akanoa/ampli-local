@@ -2,7 +2,7 @@
 
 # Ampli Local
 
-Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.22.
+Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.23.
 
 Projet indépendant, ni fait ni approuvé par Positive Grid. Il ne contient aucun code ni contenu de leur appli.
 

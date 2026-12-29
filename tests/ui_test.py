@@ -71,11 +71,24 @@ def main():
             page.evaluate("document.getElementById('toast').hidden = true")
             return t
 
+        def more(action):
+            """Actions occasionnelles de Mes presets."""
+            page.click("text=Importer, exporter, récupérer…")
+            page.click("#sheet >> text=" + action)
+
         def overflow():
             return page.evaluate("document.documentElement.scrollWidth > innerWidth || "
                                  "document.querySelector('main').scrollWidth > document.querySelector('main').clientWidth")
 
         shot("1-accueil")
+        page.click("#tabs >> text=Mes presets")
+        check("mes presets vide : explique quoi faire", "Vous n’avez pas encore de preset" in text("#view-presets")
+              and page.locator("#view-presets button").count() == 2)
+        shot("6-presets-vide")
+        page.click("text=Importer, exporter, récupérer…")
+        check("autres actions : ce qui ne sert pas encore est grisé", page.locator("#sheet button:disabled").count() == 3)
+        page.click("#sheet >> text=Fermer")
+        page.click("#tabs >> text=Son")
         check("écran d'accueil", "Allumez l’ampli" in text("main"))
         check("accueil : ni langue, ni journal, ni mentions", not any(w in text("#view-amp") for w in ("English", "Journal", "Positive Grid")))
         page.click("text=Chercher l’ampli")
@@ -255,7 +268,7 @@ def main():
 
         page.click("#tabs >> text=Mes presets")
         check("nom affiché tel quel, sans interprétation", "Solo <i>été</i>" in text("#view-presets"))
-        page.click("text=Récupérer un son (2)")
+        more("Récupérer un son (2)")
         shot("6a-non-enregistres")
         page.click("#sheet .row >> nth=0")
         page.click("#sheet >> text=Enregistrer comme preset")
@@ -263,9 +276,9 @@ def main():
         page.click("#sheet >> text=Enregistrer >> nth=-1")
         page.wait_for_timeout(50)
         check("son récupéré", lib()[0]["name"] == "Recupere" and len(lost()) == 1)
-        page.click("text=Copier les 4 boutons")
+        more("Copier les 4 boutons")
         check("copie des quatre boutons", "4 presets copiés" in toast())
-        page.click("text=Copier les 4 boutons")
+        more("Copier les 4 boutons")
         check("pas de doublons", "déjà copié" in toast())
         check("le preset en cours est repéré", "Demo acoustique" in text(".row.current"))
         shot("6-presets")
@@ -339,7 +352,7 @@ def main():
         page.click("#pedal-6 .switch")
         page.wait_for_timeout(200)
         page.click("#tabs >> text=Mes presets")
-        page.click("text=Créer un preset avec le son en cours")
+        page.click("text=Enregistrer le son en cours")
         page.fill("#sheet input", "Mon premier")
         page.click("#sheet >> text=Enregistrer")
         toast()
@@ -348,12 +361,12 @@ def main():
         page.click("#tabs >> text=Mes presets")
         page.evaluate("window.nextImport = JSON.stringify({Name:'Ign', BPM:120, Pedals: sim.slots[0].pedals.map((p,i)=>"
                       "({Name:p.name, IsOn:!p.on, Parameters:p.params}))})")
-        page.click("text=Importer")
+        more("Importer un fichier")
         check("importation", "1 preset importé" in toast())
         page.evaluate("window.nextImport = 'n importe quoi'")
-        page.click("text=Importer")
+        more("Importer un fichier")
         check("fichier illisible signalé", "aucun preset" in toast())
-        page.click("text=Exporter tout")
+        more("Exporter tous")
         check("exportation", page.evaluate("JSON.parse(exported).presets.length") == len(lib()) and len(lib()) == total + 3)
 
         page.click("#tabs >> text=Options")
@@ -533,6 +546,8 @@ def main():
         check("mise à jour : chaque ancien preset a son logo", len({p["logo"] for p in now}) == 7 and "ampli" not in {p["logo"] for p in now})
         check("mise à jour : noms, ordre et sons inchangés", [(p["uuid"], p["name"], p["pedals"]) for p in now]
               == [(p["uuid"], p["name"], p["pedals"]) for p in before])
+        check("mes presets : la liste arrive tout de suite", updated.locator(".row").first.bounding_box()["y"] < 420
+              and "Mes presets (7)" in updated.inner_text("#view-presets"))
         if SHOTS:
             updated.screenshot(path=str(SHOTS / "10-anciens-presets.png"))
         # ---- La même appli sur un téléphone en anglais
@@ -619,7 +634,9 @@ def main():
             seen("13-quitte" + suffix)
             en.click("#link-button")
             en.click("#tabs >> text=My presets")
-            en.click("text=Recover a sound")
+            en.click("text=Import, export, recover")
+            seen("14a-autres" + suffix)
+            en.click("#sheet >> text=Recover a sound")
             seen("14-recuperer" + suffix)
             en.click("#sheet >> text=Close")
             en.click("#tabs >> text=Sound")

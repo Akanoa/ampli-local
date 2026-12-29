@@ -66,13 +66,19 @@
     'L’enregistrement sur le téléphone a échoué.': 'Saving to the phone failed.',
 
     // Mes presets
-    'Créer un preset avec le son en cours': 'Create a preset from this sound', 'Copier les 4 boutons de l’ampli ici': 'Copy the amp’s 4 buttons here',
-    'Importer': 'Import', 'Exporter tout': 'Export all', 'Disponible dans l’appli Android.': 'Available in the Android app.', 'mes-presets.json': 'my-presets.json',
+    'Mes presets ({0})': 'My presets ({0})',
+    'Vos sons enregistrés sur ce téléphone. Touchez-en un pour le jouer, le modifier ou le mettre sur un bouton de l’ampli.':
+      'Your sounds saved on this phone. Tap one to play it, edit it or put it on an amp button.',
+    'Vous n’avez pas encore de preset. Réglez un son, puis enregistrez-le : il apparaîtra ici.': 'You have no presets yet. Set up a sound, then save it: it will appear here.',
+    'Enregistrer le son en cours': 'Save the current sound',
+    'Importer, exporter, récupérer…': 'Import, export, recover…', 'Importer, exporter, récupérer': 'Import, export, recover',
+    'Copier les 4 boutons de l’ampli': 'Copy the amp’s 4 buttons', 'Enregistre leurs sons sur ce téléphone.': 'Saves their sounds on this phone.', 'Connectez d’abord l’ampli.': 'Connect the amp first.',
+    'Importer un fichier': 'Import a file', 'Ajoute à votre liste les presets d’un fichier.': 'Adds the presets from a file to your list.',
+    'Exporter tous mes presets': 'Export all my presets', 'Crée un fichier, pour les garder ou les partager.': 'Creates a file, to keep or share them.', 'Vous n’avez pas encore de preset.': 'You have no presets yet.',
     'Récupérer un son ({0})': 'Recover a sound ({0})', 'Récupérer un son': 'Recover a sound',
-    'Sur ce téléphone': 'On this phone', 'Sur ce téléphone ({0})': 'On this phone ({0})',
-    'Aucun preset pour le moment. Réglez un son puis créez le premier, ou connectez l’ampli et copiez ses 4 boutons.':
-      'No presets yet. Set up a sound and create your first one, or connect the amp and copy its 4 buttons.',
-    'Nom, ampli ou effet': 'Name, amp or effect', 'Chercher dans mes presets': 'Search my presets', 'Aucun preset pour « {0} ».': 'No presets for “{0}”.',
+    'Retrouve un son quitté sans être enregistré.': 'Brings back a sound you left without saving.', 'Rien à récupérer pour le moment.': 'Nothing to recover right now.',
+    'Disponible dans l’appli Android.': 'Available in the Android app.', 'mes-presets.json': 'my-presets.json',
+    'Chercher dans mes presets': 'Search my presets', 'Aucun preset pour « {0} ».': 'No presets for “{0}”.',
     'En cours': 'Playing', 'Jouer': 'Play', 'Ouvrir et modifier': 'Open and edit', 'Fermer': 'Close',
     'Quand vous quittez un son sans l’enregistrer, il est gardé ici.': 'When you leave a sound without saving it, it is kept here.',
     'Vous y trouvez aussi les anciens réglages des presets que vous avez mis à jour. L’appli garde les 5 derniers sons.':

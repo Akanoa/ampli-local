@@ -943,40 +943,25 @@
   function renderPresets() {
     var root = $('view-presets');
     root.textContent = '';
-    var on = link === 'on' && !offline;
+    var count = library.items.length;
+    root.appendChild(h('h1', {}, count ? t('Mes presets ({0})', count) : t('Mes presets')));
+    root.appendChild(h('p', { 'class': 'dim' }, count
+      ? t('Vos sons enregistrés sur ce téléphone. Touchez-en un pour le jouer, le modifier ou le mettre sur un bouton de l’ampli.')
+      : t('Vous n’avez pas encore de preset. Réglez un son, puis enregistrez-le : il apparaîtra ici.')));
     root.appendChild(stack([
       link === 'on'
-        ? button(t('Créer un preset avec le son en cours'), function () {
+        ? button(t('Enregistrer le son en cours'), function () {
           if (library.findSound(engine.state.live)) saveSheet(); else createPreset();
         }, 'main', busy)
-        : button(t('Mode sans ampli'), startFresh, 'main', linkBusy()),
-      button(t('Copier les 4 boutons de l’ampli ici'), backupSlots, null, !on || busy)
+        : button(t('Créer un preset'), startFresh, 'main', linkBusy()),
+      button(t('Importer, exporter, récupérer…'), moreSheet, 'quiet')
     ]));
-    root.appendChild(h('div', { 'class': 'pair' },
-      button(t('Importer'), function () {
-        if (native) native.importFile();
-        else toast(t('Disponible dans l’appli Android.'));
-      }),
-      button(t('Exporter tout'), function () {
-        if (native) native.exportFile(t('mes-presets.json'), library.toJson());
-        else toast(t('Disponible dans l’appli Android.'));
-      }, null, !library.items.length)));
-
-    if (drafts.items.length) {
-      root.appendChild(stack([button(t('Récupérer un son ({0})', drafts.items.length), draftsSheet, 'quiet')]));
-    }
-
-    root.appendChild(h('h2', {}, library.items.length ? t('Sur ce téléphone ({0})', library.items.length) : t('Sur ce téléphone')));
-    if (!library.items.length) {
-      root.appendChild(h('p', { 'class': 'empty' },
-        t('Aucun preset pour le moment. Réglez un son puis créez le premier, ou connectez l’ampli et copiez ses 4 boutons.')));
-      return;
-    }
-    var rows = h('div', {});
+    if (!count) return;
+    var rows = h('div', { 'class': 'rows' });
     if (library.items.length > 5) {
       var input = h('input', {
         type: 'search', autocomplete: 'off', spellcheck: 'false', value: query, 'class': 'filter',
-        placeholder: t('Nom, ampli ou effet'), 'aria-label': t('Chercher dans mes presets'),
+        placeholder: t('Chercher dans mes presets'), 'aria-label': t('Chercher dans mes presets'),
         oninput: function () { query = input.value; fillRows(); }, onchange: function () { input.blur(); }
       });
       root.appendChild(input);
@@ -992,6 +977,31 @@
       found.forEach(function (p) { rows.appendChild(presetRow(p, function () { presetSheet(p); })); });
       if (!found.length) rows.appendChild(h('p', { 'class': 'empty' }, t('Aucun preset pour « {0} ».', query.trim())));
     }
+  }
+
+  /** Actions occasionnelles, chacune avec ce qu'elle fait. */
+  function moreSheet() {
+    var amp = link === 'on' && !offline;
+    function action(label, about, run, disabled) {
+      return h('button', { 'class': 'device', onclick: run, disabled: !!disabled }, label, h('small', {}, about));
+    }
+    sheet(t('Importer, exporter, récupérer'), [stack([
+      action(t('Copier les 4 boutons de l’ampli'), amp ? t('Enregistre leurs sons sur ce téléphone.') : t('Connectez d’abord l’ampli.'),
+        function () { closeSheet(); backupSlots(); }, !amp || busy),
+      action(t('Importer un fichier'), t('Ajoute à votre liste les presets d’un fichier.'), function () {
+        closeSheet();
+        if (native) native.importFile();
+        else toast(t('Disponible dans l’appli Android.'));
+      }),
+      action(t('Exporter tous mes presets'), library.items.length ? t('Crée un fichier, pour les garder ou les partager.') : t('Vous n’avez pas encore de preset.'), function () {
+        closeSheet();
+        if (native) native.exportFile(t('mes-presets.json'), library.toJson());
+        else toast(t('Disponible dans l’appli Android.'));
+      }, !library.items.length),
+      action(drafts.items.length ? t('Récupérer un son ({0})', drafts.items.length) : t('Récupérer un son'),
+        drafts.items.length ? t('Retrouve un son quitté sans être enregistré.') : t('Rien à récupérer pour le moment.'), draftsSheet, !drafts.items.length),
+      button(t('Fermer'), closeSheet, 'quiet')
+    ])]);
   }
 
   /** Cherche dans le nom, l'ampli, son modèle réel et les effets actifs. */
