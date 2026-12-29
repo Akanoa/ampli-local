@@ -23,9 +23,9 @@
 </main>
 
 <nav id="tabs" aria-label="Sections">
-  <button data-view="amp" aria-current="page">Son</button>
-  <button data-view="presets">Mes presets</button>
-  <button data-view="log">Journal</button>
+  <button data-view="amp" data-t="Son" aria-current="page">Son</button>
+  <button data-view="presets" data-t="Mes presets">Mes presets</button>
+  <button data-view="log" data-t="Journal">Journal</button>
 </nav>
 
 <div id="sheet" hidden>
@@ -34,6 +34,7 @@
 </div>
 <div id="toast" role="alert" hidden></div>
 
+<script src="i18n.js"></script>
 <script src="protocol.js"></script>
 <script src="engine.js"></script>
 <script src="catalog.js"></script>

@@ -56,7 +56,7 @@
     var waiting = this.queue.slice();
     if (this.current) waiting.unshift(this.current);
     this._clear();
-    waiting.forEach(function (job) { job.reject(new Error('déconnecté')); });
+    waiting.forEach(function (job) { job.reject(new Error('disconnected')); });
   };
 
   // ---------------------------------------------------------------- file d'envoi
@@ -116,7 +116,7 @@
     var self = this;
     job.waitingChunk = false;
     clearTimeout(job.timer);
-    if (late) this.log('! pas d’accusé de réception pour un morceau, on continue');
+    if (late) this.log('! no acknowledgement for a chunk, going on');
     job.timer = setTimeout(function () { self._sendBlock(job); }, GAP_AFTER_SEND);
   };
 
@@ -124,12 +124,12 @@
     if (this.current !== job) return;
     if (job.retries > 0) {
       job.retries--;
-      this.log('! pas de réponse, nouvel essai');
+      this.log('! no answer, trying again');
       this._start(job);
       return;
     }
     this.current = null;
-    this.log('! pas de réponse à ' + P.toHex([job.command.cmd, job.command.sub]));
+    this.log('! no answer to ' + P.toHex([job.command.cmd, job.command.sub]));
     job.reject(new Error('L’ampli ne répond pas.'));
     this._pump();
   };
@@ -151,13 +151,13 @@
 
   Engine.prototype._message = function (m) {
     var key = P.toHex([m.cmd, m.sub]);
-    this.log('< ' + key + ' ' + (m.data.length > 40 ? '(' + m.data.length + ' octets)' : P.toHex(m.data)));
+    this.log('< ' + key + ' ' + (m.data.length > 40 ? '(' + m.data.length + ' bytes)' : P.toHex(m.data)));
 
     var value = null;
     try {
       value = this._apply(key, m);
     } catch (e) {
-      this.log('! message ' + key + ' illisible : ' + e.message + ' ' + P.toHex(m.data));
+      this.log('! message ' + key + ' unreadable: ' + e.message + ' ' + P.toHex(m.data));
       return;
     }
 
@@ -195,7 +195,7 @@
       case '0338': {
         var high = r.byte();
         var slot = r.byte();
-        this.log('  preset actif : ' + (high === 1 ? 'état modifié, ' : '') + slot);
+        this.log('  active preset: ' + (high === 1 ? 'modified, ' : '') + slot);
         if (slot <= 3 || slot === SOFT_SLOT) s.slot = slot;
         if (key === '0338') {
           this._leaving();
@@ -208,7 +208,7 @@
 
       case '0301': {
         var preset = P.decodePreset(m.data);
-        if (preset.checksumOk === false) this.log('! somme du preset différente de celle annoncée');
+        if (preset.checksumOk === false) this.log('! preset checksum differs from the announced one');
         // La réponse à « état courant » est traitée comme telle même si l'ampli ne la marque pas.
         var asked = this.current && this.current.command;
         if (asked && asked.cmd === 0x02 && asked.sub === 0x01 && asked.data[0] === 0x01) preset.live = true;

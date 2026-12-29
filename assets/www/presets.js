@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
 
+  var I18n = typeof module !== 'undefined' && module.exports ? require('./i18n.js') : root.I18n;
+
   function uuid() {
     return 'XXXXXXXX-XXXX-4XXX-YXXX-XXXXXXXXXXXX'.replace(/[XY]/g, function (c) {
       var r = Math.floor(Math.random() * 16);
@@ -25,7 +27,7 @@
     if (!p.pedals.every(function (e) { return typeof e.name === 'string' && e.name && e.params.length <= 15; })) return null;
     var out = {
       uuid: /^[0-9A-Fa-f-]{36}$/.test(p.uuid || '') ? p.uuid : uuid(),
-      name: String(p.name || 'Sans nom').slice(0, 60),
+      name: String(p.name || I18n.t('Sans nom')).slice(0, 60),
       version: String(p.version || '0.7').slice(0, 10),
       description: String(p.description || '').slice(0, 100),
       icon: String(p.icon || 'icon.png').slice(0, 31),

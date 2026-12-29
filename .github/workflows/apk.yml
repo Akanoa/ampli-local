@@ -86,9 +86,9 @@ jobs:
             echo "::notice::La version $VERSION est déjà publiée."
             exit 0
           fi
-          awk -v titre="## $VERSION" '/^## /{ici = ($0 == titre); next} ici' NOUVEAUTES.md > "$RUNNER_TEMP/notes.md"
+          awk -v titre="## $VERSION" '/^## /{ici = ($0 == titre); next} ici' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            echo "::error::Ajoutez une section « ## $VERSION » dans NOUVEAUTES.md."
+            echo "::error::Ajoutez une section « ## $VERSION » dans CHANGELOG.md."
             exit 1
           fi
           gh release create "v$VERSION" Ampli-Local-test.apk --target "$GITHUB_SHA" --title "Ampli Local $VERSION" --notes-file "$RUNNER_TEMP/notes.md"

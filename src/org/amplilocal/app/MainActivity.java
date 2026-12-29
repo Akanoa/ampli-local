@@ -202,6 +202,11 @@ public final class MainActivity extends Activity {
             public void onEnd(String problem) {
                 emitMessage("scan-end", problem);
             }
+
+            @Override
+            public void onLog(String text) {
+                emitText("log", text);
+            }
         });
         finder.start();
     }
@@ -266,7 +271,7 @@ public final class MainActivity extends Activity {
             try {
                 emitText("import", new String(readAll(getContentResolver().openInputStream(uri), MAX_IMPORT), UTF8));
             } catch (Exception e) {
-                emitText("log", "! importation : " + e);
+                emitText("log", "! import: " + e);
                 emitText("toast", "Ce fichier n’a pas pu être lu.");
             }
         } else if (request == PICK_EXPORT) {
@@ -282,7 +287,7 @@ public final class MainActivity extends Activity {
                 }
                 emitText("toast", "Presets exportés.");
             } catch (Exception e) {
-                emitText("log", "! exportation : " + e);
+                emitText("log", "! export: " + e);
                 emitText("toast", "Le fichier n’a pas pu être écrit.");
             }
         }
@@ -303,7 +308,7 @@ public final class MainActivity extends Activity {
             int n;
             while ((n = in.read(buffer)) > 0) {
                 out.write(buffer, 0, n);
-                if (out.size() > max) throw new IOException("fichier trop gros");
+                if (out.size() > max) throw new IOException("file too large");
             }
             return out.toByteArray();
         } finally {
@@ -376,7 +381,7 @@ public final class MainActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface
         public String version() {
-            return "0.20-test";
+            return "0.21-test";
         }
 
         @JavascriptInterface
@@ -490,17 +495,17 @@ public final class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void shareText(final String text) {
+        public void shareText(final String text, final String title) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("text/plain");
-                    i.putExtra(Intent.EXTRA_SUBJECT, "Journal Ampli Local");
+                    i.putExtra(Intent.EXTRA_SUBJECT, "Ampli Local log");
                     // Android refuse les partages trop longs : on garde le début et la fin.
                     i.putExtra(Intent.EXTRA_TEXT, text.length() <= MAX_SHARE ? text
                             : text.substring(0, 2000) + "\n[...]\n" + text.substring(text.length() - MAX_SHARE + 2000));
-                    startActivity(Intent.createChooser(i, "Partager le journal"));
+                    startActivity(Intent.createChooser(i, title));
                 }
             });
         }

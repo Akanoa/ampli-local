@@ -22,6 +22,8 @@ final class Finder {
         void onDevice(String address, String name, String kind);
 
         void onEnd(String problem);
+
+        void onLog(String text);
     }
 
     private final BluetoothAdapter adapter;
@@ -82,8 +84,8 @@ final class Finder {
         @Override
         public void onScanFailed(int code) {
             stop();
-            listener.onEnd("La recherche Bluetooth a échoué (code " + code
-                    + "). Éteignez puis rallumez le Bluetooth du téléphone.");
+            listener.onLog("! Bluetooth scan failed, code " + code);
+            listener.onEnd("La recherche Bluetooth a échoué. Éteignez puis rallumez le Bluetooth du téléphone.");
         }
     };
 

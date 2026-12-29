@@ -1,13 +1,13 @@
-Ampli Local s'appuie sur deux projets libres.
+Ampli Local is based on two open-source projects.
 
-1. Spark, de Paul Hamshere - https://github.com/paulhamsh/Spark
-   Licence Apache 2.0 - https://www.apache.org/licenses/LICENSE-2.0
-   Description du protocole Bluetooth, et enregistrements utilisés dans les tests.
-   Le code d'Ampli Local a été réécrit en JavaScript.
+1. Spark, by Paul Hamshere - https://github.com/paulhamsh/Spark
+   Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+   Description of the Bluetooth protocol, and recordings used in the tests.
+   Ampli Local's code was rewritten in JavaScript.
 
-2. Ignitron, de stangreg - https://github.com/stangreg/Ignitron
-   Noms des effets et de leurs réglages, traduits en français.
-   Licence BSD 3 clauses, reproduite ci-dessous.
+2. Ignitron, by stangreg - https://github.com/stangreg/Ignitron
+   Names of the effects and of their settings.
+   BSD 3-Clause License, reproduced below.
 
 ----------------------------------------------------------------------
 

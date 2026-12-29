@@ -82,10 +82,10 @@ final class ClassicLink implements Link {
             }
             socket = s;
             s.connect();
-            log("série : connecté, méthode " + way);
+            log("serial: connected, method " + way);
             return s;
         } catch (Exception e) {
-            log("série : méthode " + way + ", " + e);
+            log("serial: method " + way + ", " + e);
             quietClose(s);
             return null;
         }
@@ -107,7 +107,7 @@ final class ClassicLink implements Link {
                 });
             }
         } catch (IOException e) {
-            if (!closed) log("série : " + e);
+            if (!closed) log("serial: " + e);
         }
         lost("La connexion avec l’ampli a été perdue.");
     }
@@ -122,7 +122,7 @@ final class ClassicLink implements Link {
                 out.flush();
             }
         } catch (IOException e) {
-            if (!closed) log("série : envoi, " + e);
+            if (!closed) log("serial: sending, " + e);
             quietClose(s); // débloque la lecture, qui annonce la perte
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

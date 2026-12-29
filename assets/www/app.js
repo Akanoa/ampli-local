@@ -8,6 +8,7 @@
 
   var P = window.Protocol;
   var C = window.Catalog;
+  var t = window.I18n.t;
   var SOFT_SLOT = window.AmpEngine.SOFT_SLOT;
   var native = window.Native || null;
 
@@ -67,7 +68,7 @@
     var ok = true;
     if (native) ok = native.save(name, text);
     else try { localStorage.setItem(name, text); } catch (e) { ok = false; }
-    if (!ok) toast('L’enregistrement sur le téléphone a échoué.');
+    if (!ok) toast(t('L’enregistrement sur le téléphone a échoué.'));
     return ok;
   }
 
@@ -75,9 +76,9 @@
 
   var logLines = [];
   function log(text) {
-    var t = new Date();
+    var now = new Date();
     function two(n) { return (n < 10 ? '0' : '') + n; }
-    logLines.push(two(t.getHours()) + ':' + two(t.getMinutes()) + ':' + two(t.getSeconds()) + ' ' + text);
+    logLines.push(two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds()) + ' ' + text);
     if (logLines.length > 600) logLines.splice(0, 100);
     if (view === 'log') scheduleLog();
   }
@@ -88,12 +89,12 @@
     logTimer = setTimeout(function () {
       logTimer = null;
       var box = $('log-text');
-      if (box) box.textContent = logLines.slice().reverse().join('\n') || 'Rien pour le moment.';
+      if (box) box.textContent = logLines.slice().reverse().join('\n') || t('Rien pour le moment.');
     }, 200);
   }
 
   window.onerror = function (message, source, line) {
-    log('ERREUR ' + message + ' (' + String(source).split('/').pop() + ':' + line + ')');
+    log('ERROR ' + message + ' (' + String(source).split('/').pop() + ':' + line + ')');
   };
 
   // ---------------------------------------------------------------- état
@@ -118,7 +119,7 @@
   });
   if (library.broken) {
     save('presets-illisible.json', load('presets.json'));
-    log('! bibliothèque illisible, mise de côté');
+    log('! preset library unreadable, set aside');
   }
 
   // Sons modifiés puis quittés sans être enregistrés : on garde les cinq derniers.
@@ -132,6 +133,14 @@
 
   var settings = {};
   try { settings = JSON.parse(load('settings.json') || '{}'); } catch (e) { settings = {}; }
+
+  /** Langue choisie dans l'appli, sinon celle du téléphone. */
+  function useLanguage(code) {
+    window.I18n.use(code || navigator.language);
+    document.documentElement.lang = window.I18n.lang;
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
+  }
+  useLanguage(settings.lang);
 
   var engine = new window.AmpEngine.Engine(
     function (bytes) {
@@ -165,7 +174,7 @@
   // Un bouton de l'ampli garde son propre nom, même si le téléphone a une copie nommée autrement.
   function currentName() {
     var p = library.get(source);
-    return (p ? p.name : engine.state.live.name) || 'Sans nom';
+    return (p ? p.name : engine.state.live.name) || t('Sans nom');
   }
 
   function onAmpButton(preset) {
@@ -190,7 +199,7 @@
 
   /** Avant de quitter le son en cours. */
   function keepUnsaved(silent) {
-    if (park() && !silent) toast('Le son précédent n’était pas enregistré. Retrouvez-le dans Mes presets, « Récupérer un son ».');
+    if (park() && !silent) toast(t('Le son précédent n’était pas enregistré. Retrouvez-le dans Mes presets, « Récupérer un son ».'));
     parked = null;
   }
 
@@ -206,7 +215,7 @@
 
   /** Ampli clair, effets coupés. Sans connexion, ouvre le mode sans ampli. */
   function startFresh() {
-    var preset = C.neutralPreset('Nouveau son');
+    var preset = C.neutralPreset(t('Nouveau son'));
     preset.uuid = window.Presets.uuid();
     loadSound(preset, null);
   }
@@ -218,16 +227,16 @@
     var live = engine.state.live;
     var from = currentPreset();
     var look = { pedals: live.pedals, logo: from ? from.logo : library.suggestLogo(live) };
-    askName('Créer un preset', isFresh() ? '' : library.uniqueName(currentName()), function (name) {
+    askName(t('Créer un preset'), isFresh() ? '' : library.uniqueName(currentName()), function (name) {
       var fresh = JSON.parse(JSON.stringify(live));
       fresh.uuid = window.Presets.uuid();
       fresh.logo = look.logo;
       var added = library.add(fresh, name);
-      if (!added) { toast('Ce son n’a pas pu être enregistré.'); return; }
+      if (!added) { toast(t('Ce son n’a pas pu être enregistré.')); return; }
       if (parked) { drafts.remove(parked); parked = null; }
       source = added.uuid;
       render();
-      toast('« ' + added.name + ' » est dans Mes presets.');
+      toast(t('« {0} » est dans Mes presets.', added.name));
     }, logoLine(look));
   }
 
@@ -248,17 +257,17 @@
     function fill() {
       var current = L.parse(look.logo);
       box.textContent = '';
-      box.appendChild(h('div', { 'class': 'logos', role: 'group', 'aria-label': 'Dessin' }, [null].concat(L.ids).map(function (id) {
+      box.appendChild(h('div', { 'class': 'logos', role: 'group', 'aria-label': t('Dessin') }, [null].concat(L.ids).map(function (id) {
         return h('button', {
-          'aria-label': id ? L.label(id) : 'Dessin de l’ampli', 'aria-pressed': String(id ? !!current && current.id === id : !current),
+          'aria-label': id ? t(L.label(id)) : t('Dessin de l’ampli'), 'aria-pressed': String(id ? !!current && current.id === id : !current),
           onclick: function () { pick(id, color); }
         }, presetArt({ pedals: look.pedals, logo: id ? id + ':' + color : null }));
       })));
-      box.appendChild(h('div', { 'class': 'colors', role: 'group', 'aria-label': 'Couleur' }, L.colors.map(function (c) {
+      box.appendChild(h('div', { 'class': 'colors', role: 'group', 'aria-label': t('Couleur') }, L.colors.map(function (c) {
         var dot = h('i', {});
         dot.style.background = c.value;
         return h('button', {
-          'aria-label': c.label, 'aria-pressed': String(!!current && current.color === c.id), disabled: !current,
+          'aria-label': t(c.label), 'aria-pressed': String(!!current && current.color === c.id), disabled: !current,
           onclick: function () { pick(current.id, c.id); }
         }, dot);
       })));
@@ -278,7 +287,7 @@
     function fill() {
       line.textContent = '';
       line.appendChild(presetArt(look));
-      line.appendChild(h('span', {}, 'Choisir un logo'));
+      line.appendChild(h('span', {}, t('Choisir un logo')));
     }
     fill();
     box.appendChild(line);
@@ -295,10 +304,10 @@
       preview.appendChild(h('strong', {}, p.name));
     };
     fill();
-    sheet('Choisir un logo', [
+    sheet(t('Choisir un logo'), [
       preview,
       logoPicker(look, function () { library.setLogo(p.uuid, look.logo); fill(); render(); }),
-      stack([button('Terminé', closeSheet, 'main')])
+      stack([button(t('Terminé'), closeSheet, 'main')])
     ]);
   }
 
@@ -308,29 +317,29 @@
     var live = engine.state.live;
     var linked = currentPreset();
     var same = library.findSound(live);
-    sheet('Enregistrer ce son', [
-      h('h2', {}, 'Sur le téléphone'),
-      same ? h('p', { 'class': 'notice' }, 'Déjà enregistré sous « ' + same.name + ' ».') : null,
+    sheet(t('Enregistrer ce son'), [
+      h('h2', {}, t('Sur le téléphone')),
+      same ? h('p', { 'class': 'notice' }, t('Déjà enregistré sous « {0} ».', same.name)) : null,
       stack([
-        linked && !same ? button('Mettre à jour « ' + linked.name + ' »', function () {
+        linked && !same ? button(t('Mettre à jour « {0} »', linked.name), function () {
           closeSheet();
           if (parked) { drafts.remove(parked); parked = null; }
           if (!drafts.hasSound(linked)) drafts.add(linked); // l'ancienne version reste récupérable
           library.update(linked.uuid, live);
           source = linked.uuid;
           render();
-          toast('« ' + linked.name + ' » est à jour.');
+          toast(t('« {0} » est à jour.', linked.name));
         }, 'main') : null,
-        button('Créer un nouveau preset', createPreset, linked || same ? null : 'main')
+        button(t('Créer un nouveau preset'), createPreset, linked || same ? null : 'main')
       ]),
-      offline ? null : h('h2', {}, 'Sur un bouton de l’ampli'),
+      offline ? null : h('h2', {}, t('Sur un bouton de l’ampli')),
       offline ? null : h('div', { 'class': 'slots' }, engine.state.slots.map(function (old, i) {
         return h('button', {
-          'class': 'slot', disabled: !old || busy, 'aria-pressed': String(engine.state.slot === i), 'aria-label': 'Bouton ' + (i + 1) + (old ? ', ' + old.name : ', illisible'),
+          'class': 'slot', disabled: !old || busy, 'aria-pressed': String(engine.state.slot === i), 'aria-label': t('Bouton {0}, {1}', i + 1, old ? old.name : t('illisible')),
           onclick: function () { confirmStore(live, i, old, currentName()); }
-        }, h('b', {}, String(i + 1)), h('span', {}, old ? old.name : 'Illisible'));
+        }, h('b', {}, String(i + 1)), h('span', {}, old ? old.name : t('Illisible')));
       })),
-      stack([button('Annuler', closeSheet, 'quiet')])
+      stack([button(t('Annuler'), closeSheet, 'quiet')])
     ]);
   }
 
@@ -338,11 +347,11 @@
 
   var toastTimer = null;
   function toast(text) {
-    var t = $('toast');
-    t.textContent = text;
-    t.hidden = false;
+    var box = $('toast');
+    box.textContent = text;
+    box.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 4500);
+    toastTimer = setTimeout(function () { box.hidden = true; }, 4500);
   }
 
   function attempt(promise, success) {
@@ -356,7 +365,7 @@
     }, function (e) {
       busy = false;
       render();
-      if (link === 'on') toast(e.message);
+      if (link === 'on') toast(t(e.message));
       log('! ' + e.message);
       return false;
     });
@@ -384,16 +393,16 @@
 
   /** @param extra élément facultatif sous le nom */
   function askName(title, initial, action, extra) {
-    var input = h('input', { type: 'text', maxlength: 60, 'aria-label': 'Nom', placeholder: 'Nom du preset', value: initial });
+    var input = h('input', { type: 'text', maxlength: 60, 'aria-label': t('Nom'), placeholder: t('Nom du preset'), value: initial });
     var error = h('p', { 'class': 'error', 'aria-live': 'polite' });
     input.oninput = function () { error.textContent = ''; };
     sheet(title, [input, error, extra, stack([
-      button('Enregistrer', function () {
-        if (!input.value.trim()) { error.textContent = 'Donnez-lui d’abord un nom.'; input.focus(); return; }
+      button(t('Enregistrer'), function () {
+        if (!input.value.trim()) { error.textContent = t('Donnez-lui d’abord un nom.'); input.focus(); return; }
         closeSheet();
         action(input.value.trim());
       }, 'main'),
-      button('Annuler', closeSheet, 'quiet')
+      button(t('Annuler'), closeSheet, 'quiet')
     ])]);
     if (!initial) input.focus();
   }
@@ -415,7 +424,7 @@
     linkMessage = null;
     link = 'connecting';
     render();
-    log('connexion à ' + device.name + ' (' + device.kind + ')');
+    log('connecting to ' + device.name + ' (' + device.kind + ')');
     native.connect(device.address, device.kind);
   }
 
@@ -428,9 +437,8 @@
       if (ready) ready();
     }, function (e) {
       if (link !== 'reading') return;
-      linkMessage = 'Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, ' +
-        'puis réessayez. Si cela continue, envoyez le journal.';
-      log('! lecture impossible : ' + e.message);
+      linkMessage = t('Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, puis réessayez. Si cela continue, envoyez le journal.');
+      log('! could not read the amp: ' + e.message);
       disconnect();
     });
   }
@@ -441,7 +449,7 @@
     devices = [];
     linkMessage = null;
     offline = new window.AmpSimulator.Simulator(function (bytes) { engine.receive(bytes); }, { preset: preset, delay: 0, packet: 200 });
-    log('travail sans ampli');
+    log('working without an amp');
     readAmp(ready);
   }
 
@@ -469,9 +477,9 @@
       case 'scan-end':
         if (link !== 'scanning') return;
         link = 'off';
-        if (payload && payload.message) linkMessage = payload.message;
+        if (payload && payload.message) linkMessage = t(payload.message);
         else if (!devices.length) {
-          linkMessage = 'Aucun ampli trouvé. Vérifiez qu’il est allumé, proche, et que l’appli d’origine est fermée.';
+          linkMessage = t('Aucun ampli trouvé. Vérifiez qu’il est allumé, proche, et que l’appli d’origine est fermée.');
         }
         render();
         break;
@@ -485,7 +493,7 @@
         source = null;
         engine.stop();
         link = 'off';
-        linkMessage = (payload && payload.message) || 'La connexion avec l’ampli a été perdue.';
+        linkMessage = payload && payload.message ? t(payload.message) : t('La connexion avec l’ampli a été perdue.');
         closeSheet();
         render();
         break;
@@ -496,7 +504,7 @@
         importText(payload);
         break;
       case 'toast':
-        toast(payload);
+        toast(t(payload));
         break;
       case 'log':
         log(payload);
@@ -535,17 +543,17 @@
     var s = engine.state;
     var lamp = $('lamp');
     lamp.className = 'lamp' + (link === 'off' || offline ? '' : link === 'on' ? ' on' : ' wait');
-    $('amp-name').textContent = offline ? 'Sans ampli' : s.name || 'Ampli Local';
+    $('amp-name').textContent = offline ? t('Sans ampli') : s.name || 'Ampli Local';
     $('amp-status').textContent = {
-      off: 'Non connecté',
-      scanning: 'Recherche de l’ampli…',
-      connecting: 'Connexion…',
-      reading: offline ? 'Ouverture…' : 'Lecture des presets…',
-      on: offline ? 'Aucun son' : 'Connecté'
+      off: t('Non connecté'),
+      scanning: t('Recherche de l’ampli…'),
+      connecting: t('Connexion…'),
+      reading: offline ? t('Ouverture…') : t('Lecture des presets…'),
+      on: offline ? t('Aucun son') : t('Connecté')
     }[link];
     var b = $('link-button');
     b.hidden = link === 'off';
-    b.textContent = link === 'on' ? (offline ? 'Quitter' : 'Déconnecter') : 'Annuler';
+    b.textContent = link === 'on' ? (offline ? t('Quitter') : t('Déconnecter')) : t('Annuler');
   }
 
   function renderAmp() {
@@ -557,68 +565,76 @@
 
   function renderConnect(root) {
     if (link === 'connecting' || link === 'reading') {
-      root.appendChild(h('p', { 'class': 'empty' }, link === 'reading' ? 'Lecture des réglages de l’ampli…' : 'Connexion à l’ampli…'));
+      root.appendChild(h('p', { 'class': 'empty' }, link === 'reading' ? t('Lecture des réglages de l’ampli…') : t('Connexion à l’ampli…')));
       return;
     }
     if (linkMessage) root.appendChild(h('p', { 'class': 'notice', role: 'alert' }, linkMessage));
 
     if (link === 'scanning' || devices.length) {
-      root.appendChild(h('h1', {}, link === 'scanning' ? 'Recherche en cours' : 'Choisissez votre ampli'));
+      root.appendChild(h('h1', {}, link === 'scanning' ? t('Recherche en cours') : t('Choisissez votre ampli')));
       root.appendChild(stack(devices.slice().sort(function (a, b) {
         return a.kind === b.kind ? 0 : a.kind === 'ble' ? -1 : 1;
       }).map(function (d) {
         return h('button', { 'class': 'device', onclick: function () { connect(d); } },
-          d.name, h('small', {}, d.kind === 'ble' ? 'À essayer en premier' : 'Si l’autre ne marche pas'));
+          t(d.name), h('small', {}, d.kind === 'ble' ? t('À essayer en premier') : t('Si l’autre ne marche pas')));
       })));
-      if (link === 'scanning' && !devices.length) root.appendChild(h('p', { 'class': 'empty' }, 'Les amplis Spark trouvés s’afficheront ici.'));
-      if (link === 'off') root.appendChild(stack([button('Chercher à nouveau', scan, 'quiet')]));
+      if (link === 'scanning' && !devices.length) root.appendChild(h('p', { 'class': 'empty' }, t('Les amplis Spark trouvés s’afficheront ici.')));
+      if (link === 'off') root.appendChild(stack([button(t('Chercher à nouveau'), scan, 'quiet')]));
       return;
     }
 
-    root.appendChild(h('h1', {}, 'Allumez l’ampli'));
+    root.appendChild(h('h1', {}, t('Allumez l’ampli')));
     root.appendChild(h('p', { 'class': 'dim' },
-      'Fermez d’abord l’appli d’origine : l’ampli n’accepte qu’un téléphone à la fois. ' +
-      'Baissez aussi le volume pour ce premier essai.'));
+      t('Fermez d’abord l’appli d’origine : l’ampli n’accepte qu’un téléphone à la fois. Baissez aussi le volume pour ce premier essai.')));
     root.appendChild(stack([
-      native && settings.last ? button('Reconnecter ' + settings.last.name, function () { connect(settings.last); }, 'main') : null,
-      native ? button('Chercher l’ampli', scan, settings.last ? null : 'main') : null,
-      button('Mode sans ampli', startFresh, native ? null : 'main')
+      native && settings.last ? button(t('Reconnecter {0}', t(settings.last.name)), function () { connect(settings.last); }, 'main') : null,
+      native ? button(t('Chercher l’ampli'), scan, settings.last ? null : 'main') : null,
+      button(t('Mode sans ampli'), startFresh, native ? null : 'main')
     ]));
-    root.appendChild(h('h2', {}, 'À propos'));
+    root.appendChild(h('h2', {}, t('À propos')));
     root.appendChild(h('p', { 'class': 'dim small' },
-      'Version de test' + (native ? ' ' + native.version() : '') + ', prévue pour le Spark 40. ' +
-      'Cette appli n’a pas l’autorisation d’accéder à Internet. ' +
-      'Elle n’est ni faite ni approuvée par Positive Grid.'));
+      t('Version de test {0}, prévue pour le Spark 40. Cette appli n’a pas l’autorisation d’accéder à Internet. Elle n’est ni faite ni approuvée par Positive Grid.',
+        native ? native.version() : '')));
     root.appendChild(h('p', { 'class': 'dim small' },
-      'D’après les projets libres Spark de Paul Hamshere (Apache 2.0) et Ignitron de stangreg (BSD 3 clauses).'));
+      t('D’après les projets libres Spark de Paul Hamshere (Apache 2.0) et Ignitron de stangreg (BSD 3 clauses).')));
+    // Écrit dans la langue proposée, pour être compris par ceux qui la cherchent.
+    var other = window.I18n.lang === 'fr' ? 'en' : 'fr';
+    root.appendChild(stack([h('button', { 'class': 'quiet', lang: other, onclick: function () {
+      settings.lang = other;
+      save('settings.json', JSON.stringify(settings));
+      linkMessage = null;
+      useLanguage(other);
+      $('view-log').textContent = '';
+      render();
+    } }, other === 'en' ? 'Switch to English' : 'Passer en français')]));
   }
 
   function renderControls(root) {
     var s = engine.state;
-    if (!offline) root.appendChild(h('div', { 'class': 'slots', role: 'group', 'aria-label': 'Boutons de l’ampli' },
+    if (!offline) root.appendChild(h('div', { 'class': 'slots', role: 'group', 'aria-label': t('Boutons de l’ampli') },
       s.slots.map(function (p, i) {
         return h('button', {
           'class': 'slot', 'aria-pressed': String(s.slot === i), disabled: busy,
           onclick: function () { attempt(engine.selectSlot(i)); }
-        }, h('b', {}, String(i + 1)), h('span', {}, p ? p.name : link === 'reading' ? '…' : 'Illisible'));
+        }, h('b', {}, String(i + 1)), h('span', {}, p ? p.name : link === 'reading' ? '…' : t('Illisible')));
       })));
 
     var from = currentPreset();
     root.appendChild(h('div', { 'class': 'playing' },
-      from ? h('button', { 'class': 'logo', 'aria-label': 'Changer le logo de ' + from.name, onclick: function () { logoSheet(from); } }, presetArt(from)) : null,
+      from ? h('button', { 'class': 'logo', 'aria-label': t('Changer le logo de {0}', from.name), onclick: function () { logoSheet(from); } }, presetArt(from)) : null,
       h('div', {},
         h('strong', {}, currentName()),
         h('span', { 'class': 'dim small', id: 'modified' }, soundStatus()))));
     root.appendChild(h('div', { 'class': 'pair actions' },
-      button('Repartir de zéro', startFresh, null, busy),
+      button(t('Repartir de zéro'), startFresh, null, busy),
       saveButton()));
 
     root.appendChild(h('button', { 'class': 'finder', onclick: function () { choose(null); } },
-      icon('M10.500 4a6.500 6.500 0 1 0 .01 0zM15.500 15.500l5 5'), 'Chercher un ampli ou un effet'));
+      icon('M10.500 4a6.500 6.500 0 1 0 .01 0zM15.500 15.500l5 5'), t('Chercher un ampli ou un effet')));
 
     // L'ampli d'abord ; les effets restent groupés selon leur vraie place dans le signal.
     root.appendChild(renderPedal(s.live.pedals[AMP_INDEX], AMP_INDEX));
-    [['Avant l’ampli', 0, AMP_INDEX], ['Après l’ampli', AMP_INDEX + 1, s.live.pedals.length]].forEach(function (g) {
+    [[t('Avant l’ampli'), 0, AMP_INDEX], [t('Après l’ampli'), AMP_INDEX + 1, s.live.pedals.length]].forEach(function (g) {
       root.appendChild(h('h2', {}, g[0]));
       var chain = h('div', { 'class': 'chain' });
       for (var i = g[1]; i < g[2]; i++) chain.appendChild(renderPedal(s.live.pedals[i], i));
@@ -629,16 +645,17 @@
   }
 
   function saveButton() {
-    return isFresh() ? button('Créer un preset', createPreset, 'main', busy) : button('Enregistrer', saveSheet, null, busy);
+    return isFresh() ? button(t('Créer un preset'), createPreset, 'main', busy) : button(t('Enregistrer'), saveSheet, null, busy);
   }
 
   function soundStatus() {
     var s = engine.state;
     var same = library.findSound(s.live);
-    if (s.modified && !same && !onAmpButton(s.live)) return 'Modifié, pas enregistré';
-    var where = s.slot !== null && s.slot <= 3 && !s.modified ? 'Bouton ' + (s.slot + 1) : '';
-    if (same) return (where ? where + ', aussi' : 'Enregistré') + ' sur le téléphone';
-    return where || (offline ? 'Pas enregistré' : s.slot === SOFT_SLOT ? 'Joué depuis le téléphone' : 'Son actuel de l’ampli');
+    if (s.modified && !same && !onAmpButton(s.live)) return t('Modifié, pas enregistré');
+    var onButton = s.slot !== null && s.slot <= 3 && !s.modified;
+    if (same) return onButton ? t('Bouton {0}, aussi sur le téléphone', s.slot + 1) : t('Enregistré sur le téléphone');
+    if (onButton) return t('Bouton {0}', s.slot + 1);
+    return offline ? t('Pas enregistré') : s.slot === SOFT_SLOT ? t('Joué depuis le téléphone') : t('Son actuel de l’ampli');
   }
 
   function renderPedal(p, i) {
@@ -652,17 +669,17 @@
     var toggle = function () { opened[i] = !opened[i]; renderAmp(); };
     card.appendChild(h('div', { 'class': 'pedal-head' },
       h('button', {
-        'class': 'open', 'aria-label': (several ? 'Choisir : ' : 'Réglages : ') + family.label + ', ' + label,
+        'class': 'open', 'aria-label': t(several ? 'Choisir : {0}, {1}' : 'Réglages : {0}, {1}', t(family.label), label),
         onclick: function () { if (several) choose(family); else toggle(); }
-      }, art(p.name, p.params), h('span', { 'class': 'what' }, h('span', {}, family.label), h('strong', {}, label), like ? h('span', {}, whole(like)) : null)),
-      h('button', { 'class': 'tune', 'aria-expanded': String(!!opened[i]), 'aria-label': 'Réglages de ' + label, onclick: toggle },
+      }, art(p.name, p.params), h('span', { 'class': 'what' }, h('span', {}, t(family.label)), h('strong', {}, label), like ? h('span', {}, whole(t(like))) : null)),
+      h('button', { 'class': 'tune', 'aria-expanded': String(!!opened[i]), 'aria-label': t('Réglages de {0}', label), onclick: toggle },
         icon('M4 7h8M18 7h2M4 17h2M12 17h8M15 4v6M9 14v6')),
       // Un preset a toujours un ampli : on ne peut pas le couper, seulement rallumer un ampli reçu coupé.
       i === AMP_INDEX && p.on ? null : h('button', {
-        'class': 'switch', role: 'switch', 'aria-checked': String(p.on), 'aria-label': label + ' actif',
+        'class': 'switch', role: 'switch', 'aria-checked': String(p.on), 'aria-label': t('{0} actif', label),
         onclick: function () {
           engine.setOn(p.name, !p.on).catch(function (e) {
-            toast(e.message);
+            toast(t(e.message));
             engine.refreshLive().catch(function () {});
           });
         }
@@ -682,7 +699,8 @@
   }
 
   function dial(v) {
-    return (v * 10).toFixed(1).replace('.', ',');
+    var text = (v * 10).toFixed(1);
+    return window.I18n.lang === 'fr' ? text.replace('.', ',') : text;
   }
 
   function renderKnob(p, n, k) {
@@ -767,14 +785,14 @@
     var before = {};       // ce qui jouait à l'ouverture, pour pouvoir y revenir
 
     var results = h('div', { 'class': 'results' });
-    var chips = h('div', { 'class': 'chips', role: 'group', 'aria-label': 'Filtrer' });
+    var chips = h('div', { 'class': 'chips', role: 'group', 'aria-label': t('Filtrer') });
     var title = h('strong', {});
     var note = h('span', { 'aria-live': 'polite' });
     var undo = button('', revert, 'quiet undo');
     var input = h('input', {
       type: 'search', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
-      'aria-label': 'Chercher par nom',
-      placeholder: isAmp ? 'Nom ou marque : twin, marshall…' : family ? 'Chercher par nom' : 'Nom : plexi, chorus, delay…',
+      'aria-label': t('Chercher par nom'),
+      placeholder: isAmp ? t('Nom ou marque : twin, marshall…') : family ? t('Chercher par nom') : t('Nom : plexi, chorus, delay…'),
       oninput: fill,
       onchange: function () { input.blur(); }
     });
@@ -796,10 +814,10 @@
 
     function fillChips() {
       var options = isAmp ? C.sounds.map(function (x) { return [x.id, x.id]; })
-        : family ? [] : C.families.map(function (f) { return [f, f.label]; });
+        : family ? [] : C.families.map(function (f) { return [f, t(f.label)]; });
       chips.hidden = !options.length;
       chips.textContent = '';
-      [[null, 'Tous']].concat(options).forEach(function (o) {
+      [[null, t('Tous')]].concat(options).forEach(function (o) {
         chips.appendChild(h('button', {
           'aria-pressed': String(filter === o[0]),
           onclick: function () { filter = o[0]; fillChips(); fill(); results.scrollTop = 0; }
@@ -814,7 +832,7 @@
       var heading = null;
       var grid = null;
       list.forEach(function (x) {
-        var group = isAmp ? x.sound : family ? '' : x.family.label;
+        var group = isAmp ? x.sound : family ? '' : t(x.family.label);
         if (!grid || group !== heading) {
           heading = group;
           if (group) results.appendChild(h('h2', {}, isAmp ? dot(group) : null, group));
@@ -828,8 +846,9 @@
         grid.appendChild(tiles[x.name]);
       });
       if (!list.length) {
-        results.appendChild(h('p', { 'class': 'empty' }, 'Aucun résultat' +
-          (input.value.trim() ? ' pour « ' + input.value.trim() + ' »' : '') + (filter ? ' dans ce filtre.' : '.')));
+        results.appendChild(h('p', { 'class': 'empty' }, input.value.trim()
+          ? t(filter ? 'Aucun résultat pour « {0} » dans ce filtre.' : 'Aucun résultat pour « {0} ».', input.value.trim())
+          : t(filter ? 'Aucun résultat dans ce filtre.' : 'Aucun résultat.')));
       }
       refresh();
     }
@@ -842,15 +861,15 @@
         tiles[x.name].classList.toggle('idle', here && !s.on);
       });
       var now = playing ? stateAt(playing.index) : { name: null };
-      title.textContent = now.name ? C.effectLabel(now.name) : 'Touchez un modèle';
-      note.textContent = !now.name ? 'Second appui : coupe la pédale' : sending ? 'Envoi à l’ampli…'
-        : !now.on ? (playing.index === AMP_INDEX ? 'Coupé' : 'Coupée') : offline ? 'Sans ampli, aucun son' : 'Actif sur l’ampli';
+      title.textContent = now.name ? C.effectLabel(now.name) : t('Touchez un modèle');
+      note.textContent = !now.name ? t('Second appui : coupe la pédale') : sending ? t('Envoi à l’ampli…')
+        : !now.on ? (playing.index === AMP_INDEX ? t('Coupé') : t('Coupée')) : offline ? t('Sans ampli, aucun son') : t('Actif sur l’ampli');
       var changed = Object.keys(before).filter(function (i) {
         var s = stateAt(Number(i));
         return s.name !== before[i].name || s.on !== before[i].on;
       });
       undo.hidden = !changed.length;
-      undo.textContent = isAmp && changed.length ? 'Revenir à ' + C.effectLabel(before[changed[0]].name) : 'Tout annuler';
+      undo.textContent = isAmp && changed.length ? t('Revenir à {0}', C.effectLabel(before[changed[0]].name)) : t('Tout annuler');
     }
 
     /** Un appui essaie le modèle ; un second appui sur une pédale active la coupe. */
@@ -884,7 +903,7 @@
         log('! ' + e.message);
         playing = { index: index };
         waiting = null;
-        if (link === 'on') toast(e.message);
+        if (link === 'on') toast(t(e.message));
       }).then(function () {
         sending = false;
         var next = waiting;
@@ -916,11 +935,11 @@
     panel.className = 'panel search-mode';
     panel.appendChild(h('div', { 'class': 'search-head' },
       h('div', { 'class': 'search-title' },
-        h('h1', { id: 'sheet-title' }, isAmp ? 'Choisir l’ampli' : family ? family.label : 'Chercher partout'), undo),
+        h('h1', { id: 'sheet-title' }, isAmp ? t('Choisir l’ampli') : family ? t(family.label) : t('Chercher partout')), undo),
       input, chips));
     panel.appendChild(results);
     panel.appendChild(h('div', { 'class': 'search-bar' },
-      h('div', { 'class': 'now' }, title, note), button('Terminé', closeSheet, 'main')));
+      h('div', { 'class': 'now' }, title, note), button(t('Terminé'), closeSheet, 'main')));
     $('sheet').hidden = false;
     if (playing) playing = { index: playing.index };
     fillChips();
@@ -941,37 +960,37 @@
     var on = link === 'on' && !offline;
     root.appendChild(stack([
       link === 'on'
-        ? button('Créer un preset avec le son en cours', function () {
+        ? button(t('Créer un preset avec le son en cours'), function () {
           if (library.findSound(engine.state.live)) saveSheet(); else createPreset();
         }, 'main', busy)
-        : button('Mode sans ampli', startFresh, 'main', linkBusy()),
-      button('Copier les 4 boutons de l’ampli ici', backupSlots, null, !on || busy)
+        : button(t('Mode sans ampli'), startFresh, 'main', linkBusy()),
+      button(t('Copier les 4 boutons de l’ampli ici'), backupSlots, null, !on || busy)
     ]));
     root.appendChild(h('div', { 'class': 'pair' },
-      button('Importer', function () {
+      button(t('Importer'), function () {
         if (native) native.importFile();
-        else toast('Disponible dans l’appli Android.');
+        else toast(t('Disponible dans l’appli Android.'));
       }),
-      button('Exporter tout', function () {
-        if (native) native.exportFile('mes-presets.json', library.toJson());
-        else toast('Disponible dans l’appli Android.');
+      button(t('Exporter tout'), function () {
+        if (native) native.exportFile(t('mes-presets.json'), library.toJson());
+        else toast(t('Disponible dans l’appli Android.'));
       }, null, !library.items.length)));
 
     if (drafts.items.length) {
-      root.appendChild(stack([button('Récupérer un son (' + drafts.items.length + ')', draftsSheet, 'quiet')]));
+      root.appendChild(stack([button(t('Récupérer un son ({0})', drafts.items.length), draftsSheet, 'quiet')]));
     }
 
-    root.appendChild(h('h2', {}, library.items.length ? 'Sur ce téléphone (' + library.items.length + ')' : 'Sur ce téléphone'));
+    root.appendChild(h('h2', {}, library.items.length ? t('Sur ce téléphone ({0})', library.items.length) : t('Sur ce téléphone')));
     if (!library.items.length) {
       root.appendChild(h('p', { 'class': 'empty' },
-        'Aucun preset pour le moment. Réglez un son puis créez le premier, ou connectez l’ampli et copiez ses 4 boutons.'));
+        t('Aucun preset pour le moment. Réglez un son puis créez le premier, ou connectez l’ampli et copiez ses 4 boutons.')));
       return;
     }
     var rows = h('div', {});
     if (library.items.length > 5) {
       var input = h('input', {
         type: 'search', autocomplete: 'off', spellcheck: 'false', value: query, 'class': 'filter',
-        placeholder: 'Nom, ampli ou effet', 'aria-label': 'Chercher dans mes presets',
+        placeholder: t('Nom, ampli ou effet'), 'aria-label': t('Chercher dans mes presets'),
         oninput: function () { query = input.value; fillRows(); }, onchange: function () { input.blur(); }
       });
       root.appendChild(input);
@@ -985,14 +1004,14 @@
       var found = library.items.filter(function (p) { return matches(p, query); });
       rows.textContent = '';
       found.forEach(function (p) { rows.appendChild(presetRow(p, function () { presetSheet(p); })); });
-      if (!found.length) rows.appendChild(h('p', { 'class': 'empty' }, 'Aucun preset pour « ' + query.trim() + ' ».'));
+      if (!found.length) rows.appendChild(h('p', { 'class': 'empty' }, t('Aucun preset pour « {0} ».', query.trim())));
     }
   }
 
   /** Cherche dans le nom, l'ampli, son modèle réel et les effets actifs. */
   function matches(p, text) {
     var info = C.ampInfo[p.pedals[AMP_INDEX].name];
-    var all = C.norm(p.name + ' ' + summary(p) + ' ' + (info ? info[0] + ' ' + info[1] : ''));
+    var all = C.norm(p.name + ' ' + summary(p) + ' ' + (info ? info[0] + ' ' + info[1] + ' ' + t(info[1]) : ''));
     return text.split(/\s+/).map(C.norm).every(function (w) { return all.indexOf(w) >= 0; });
   }
 
@@ -1001,7 +1020,7 @@
     var playing = link === 'on' && live && window.Presets.soundKey(p) === window.Presets.soundKey(live);
     return h('button', { 'class': 'row' + (playing ? ' current' : ''), onclick: action },
       presetArt(p), h('span', { 'class': 'what' }, h('strong', {}, p.name),
-        h('span', {}, summary(p)), playing ? h('span', { 'class': 'now-playing' }, 'En cours') : null));
+        h('span', {}, summary(p)), playing ? h('span', { 'class': 'now-playing' }, t('En cours')) : null));
   }
 
   /** Charge un preset du téléphone : sur l'ampli s'il est connecté, sinon pour le modifier sans son. */
@@ -1016,15 +1035,15 @@
   }
 
   function playButton(p) {
-    return button(link === 'on' && !offline ? 'Jouer' : 'Ouvrir et modifier', function () { play(p); }, 'main', linkBusy());
+    return button(link === 'on' && !offline ? t('Jouer') : t('Ouvrir et modifier'), function () { play(p); }, 'main', linkBusy());
   }
 
   function draftsSheet() {
-    sheet('Récupérer un son', [
-      h('p', { 'class': 'dim' }, 'Quand vous quittez un son sans l’enregistrer, il est gardé ici.'),
-      h('p', { 'class': 'dim' }, 'Vous y trouvez aussi les anciens réglages des presets que vous avez mis à jour. L’appli garde les 5 derniers sons.'),
+    sheet(t('Récupérer un son'), [
+      h('p', { 'class': 'dim' }, t('Quand vous quittez un son sans l’enregistrer, il est gardé ici.')),
+      h('p', { 'class': 'dim' }, t('Vous y trouvez aussi les anciens réglages des presets que vous avez mis à jour. L’appli garde les 5 derniers sons.')),
       h('div', {}, drafts.items.map(function (p) { return presetRow(p, function () { draftSheet(p); }); })),
-      stack([button('Fermer', closeSheet, 'quiet')])
+      stack([button(t('Fermer'), closeSheet, 'quiet')])
     ]);
   }
 
@@ -1033,14 +1052,14 @@
       h('p', { 'class': 'dim' }, summary(p)),
       stack([
         playButton(p),
-        button('Enregistrer comme preset', function () {
-          askName('Nom du preset', library.uniqueName(p.name), function (name) {
+        button(t('Enregistrer comme preset'), function () {
+          askName(t('Nom du preset'), library.uniqueName(p.name), function (name) {
             if (library.add(p, name)) drafts.remove(p.uuid);
             render();
           });
         }),
-        button('Supprimer', function () { drafts.remove(p.uuid); closeSheet(); render(); }, 'danger'),
-        button('Fermer', closeSheet, 'quiet')
+        button(t('Supprimer'), function () { drafts.remove(p.uuid); closeSheet(); render(); }, 'danger'),
+        button(t('Fermer'), closeSheet, 'quiet')
       ])
     ]);
   }
@@ -1058,34 +1077,34 @@
     var paid = p.pedals.some(function (e) { return C.isPaidPack(e.name); });
     sheet(p.name, [
       h('div', { 'class': 'logo-preview' }, presetArt(p), h('span', { 'class': 'dim' }, summary(p))),
-      paid ? h('p', { 'class': 'notice' }, 'Ce son utilise un effet d’un pack payant : l’ampli peut le refuser.') : null,
+      paid ? h('p', { 'class': 'notice' }, t('Ce son utilise un effet d’un pack payant : l’ampli peut le refuser.')) : null,
       stack([
         playButton(p),
-        button('Mettre sur un bouton de l’ampli', function () { slotSheet(p); }, null, !on || busy),
-        button('Renommer', function () {
-          askName('Renommer', p.name, function (name) { library.rename(p.uuid, name); render(); });
+        button(t('Mettre sur un bouton de l’ampli'), function () { slotSheet(p); }, null, !on || busy),
+        button(t('Renommer'), function () {
+          askName(t('Renommer'), p.name, function (name) { library.rename(p.uuid, name); render(); });
         }),
-        button('Changer le logo', function () { logoSheet(p); }),
-        button('Supprimer', function () {
-          sheet('Supprimer « ' + p.name + ' » ?', [
-            h('p', { 'class': 'dim' }, 'Il sera effacé de ce téléphone. L’ampli ne change pas.'),
+        button(t('Changer le logo'), function () { logoSheet(p); }),
+        button(t('Supprimer'), function () {
+          sheet(t('Supprimer « {0} » ?', p.name), [
+            h('p', { 'class': 'dim' }, t('Il sera effacé de ce téléphone. L’ampli ne change pas.')),
             stack([
-              button('Supprimer', function () { library.remove(p.uuid); closeSheet(); render(); }, 'danger'),
-              button('Garder', closeSheet, 'quiet')
+              button(t('Supprimer'), function () { library.remove(p.uuid); closeSheet(); render(); }, 'danger'),
+              button(t('Garder'), closeSheet, 'quiet')
             ])
           ]);
         }, 'danger'),
-        button('Fermer', closeSheet, 'quiet')
+        button(t('Fermer'), closeSheet, 'quiet')
       ])
     ]);
   }
 
   function slotSheet(p) {
-    sheet('Sur quel bouton ?', [
+    sheet(t('Sur quel bouton ?'), [
       stack(engine.state.slots.map(function (old, i) {
-        return button((i + 1) + ' : ' + (old ? old.name : 'illisible'), function () { confirmStore(p, i, old, p.name); }, null, !old);
+        return button(t('{0} : {1}', i + 1, old ? old.name : t('illisible')), function () { confirmStore(p, i, old, p.name); }, null, !old);
       })),
-      stack([button('Annuler', closeSheet, 'quiet')])
+      stack([button(t('Annuler'), closeSheet, 'quiet')])
     ]);
   }
 
@@ -1093,26 +1112,26 @@
   function confirmStore(p, slot, old, name) {
     var kept = library.hasSound(old) || drafts.hasSound(old);
     var update = engine.state.slot === slot && old.uuid === p.uuid;
-    var input = h('input', { type: 'text', maxlength: 60, 'aria-label': 'Nom sur l’ampli', value: update ? old.name : name });
-    sheet(update ? 'Mettre à jour le bouton ' + (slot + 1) + ' ?' : 'Remplacer « ' + old.name + ' » ?', [
-      h('p', { 'class': 'dim' }, 'Nom sur le bouton ' + (slot + 1) + ' de l’ampli :'),
+    var input = h('input', { type: 'text', maxlength: 60, 'aria-label': t('Nom sur l’ampli'), value: update ? old.name : name });
+    sheet(update ? t('Mettre à jour le bouton {0} ?', slot + 1) : t('Remplacer « {0} » ?', old.name), [
+      h('p', { 'class': 'dim' }, t('Nom sur le bouton {0} de l’ampli :', slot + 1)),
       input,
-      h('p', { 'class': 'dim small after' }, kept ? 'L’ancien son est déjà dans Mes presets.'
-        : 'Vous pourrez retrouver l’ancien son dans Mes presets, « Récupérer un son ».'),
+      h('p', { 'class': 'dim small after' }, kept ? t('L’ancien son est déjà dans Mes presets.')
+        : t('Vous pourrez retrouver l’ancien son dans Mes presets, « Récupérer un son ».')),
       stack([
-        button(update ? 'Mettre à jour' : 'Remplacer', function () {
+        button(update ? t('Mettre à jour') : t('Remplacer'), function () {
           if (!input.value.trim()) { input.focus(); return; }
           closeSheet();
           if (!kept && !drafts.add(old)) {
-            toast('L’ancien son n’a pas pu être copié : rien n’a été modifié.');
+            toast(t('L’ancien son n’a pas pu être copié : rien n’a été modifié.'));
             return;
           }
           var copy = JSON.parse(JSON.stringify(p));
           copy.name = input.value.trim();
           show('amp');
-          attempt(engine.storePreset(copy, slot), 'Bouton ' + (slot + 1) + ' mis à jour et vérifié.');
+          attempt(engine.storePreset(copy, slot), t('Bouton {0} mis à jour et vérifié.', slot + 1));
         }, 'main'),
-        button('Annuler', closeSheet, 'quiet')
+        button(t('Annuler'), closeSheet, 'quiet')
       ])
     ]);
   }
@@ -1128,9 +1147,9 @@
       result = { read: read.length, added: library.items.length - before };
     })).then(function (ok) {
       if (!ok) return;
-      if (result.read < 4) toast(result.read + ' bouton(s) lu(s) sur 4. Réessayez pour les autres.');
-      else if (!result.added) toast('Tout était déjà copié.');
-      else toast(result.added + (result.added > 1 ? ' presets copiés.' : ' preset copié.'));
+      if (result.read < 4) toast(t('Boutons lus : {0} sur 4. Réessayez pour les autres.', result.read));
+      else if (!result.added) toast(t('Tout était déjà copié.'));
+      else toast(result.added > 1 ? t('{0} presets copiés.', result.added) : t('1 preset copié.'));
     });
   }
 
@@ -1138,7 +1157,7 @@
     var list;
     try { list = window.Presets.parseFile(text); } catch (e) { list = []; }
     if (!list.length) {
-      toast('Ce fichier ne contient aucun preset lisible.');
+      toast(t('Ce fichier ne contient aucun preset lisible.'));
       return;
     }
     var added = 0;
@@ -1146,7 +1165,7 @@
       if (!library.hasSound(p) && library.add(p)) added++;
     });
     show('presets');
-    toast(added ? added + (added > 1 ? ' presets importés.' : ' preset importé.') : 'Ces presets étaient déjà là.');
+    toast(added > 1 ? t('{0} presets importés.', added) : added ? t('1 preset importé.') : t('Ces presets étaient déjà là.'));
   }
 
   // ---------------------------------------------------------------- journal
@@ -1155,13 +1174,12 @@
     var root = $('view-log');
     if (!$('log-text')) {
       root.appendChild(h('p', { 'class': 'dim' },
-        'Les échanges avec l’ampli. En cas de problème, partagez ce texte pour qu’on trouve la cause. ' +
-        'Il contient les noms et réglages des presets.'));
-      root.appendChild(stack([button('Partager le journal', function () {
-        var text = 'Ampli Local ' + (native ? native.version() + '\n' + native.deviceInfo() : 'navigateur') +
-          '\nMicrologiciel ' + (engine.state.firmware || 'inconnu') + '\n\n' + logLines.join('\n');
-        if (native) native.shareText(text);
-        else toast('Disponible dans l’appli Android.');
+        t('Les échanges avec l’ampli. En cas de problème, partagez ce texte pour qu’on trouve la cause. Il contient les noms et réglages des presets.')));
+      root.appendChild(stack([button(t('Partager le journal'), function () {
+        var text = 'Ampli Local ' + (native ? native.version() + '\n' + native.deviceInfo() : 'browser') +
+          '\nFirmware ' + (engine.state.firmware || 'unknown') + '\n\n' + logLines.join('\n');
+        if (native) native.shareText(text, t('Partager le journal'));
+        else toast(t('Disponible dans l’appli Android.'));
       })]));
       root.appendChild(h('pre', { id: 'log-text' }));
     }
@@ -1188,8 +1206,8 @@
   if (native) {
     var crash = native.takeCrash();
     if (crash) {
-      log('! l’appli s’était arrêtée :\n' + crash);
-      linkMessage = 'L’appli s’est arrêtée la dernière fois. Le détail est dans le journal.';
+      log('! the app had stopped:\n' + crash);
+      linkMessage = t('L’appli s’est arrêtée la dernière fois. Le détail est dans le journal.');
     }
   }
   render();

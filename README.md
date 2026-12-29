@@ -1,76 +1,95 @@
+**English** | [Français](README.fr.md)
+
 # Ampli Local
 
-Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.20.
+A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.21.
 
-Projet indépendant, ni fait ni approuvé par Positive Grid. Il ne contient aucun code ni contenu de leur appli.
+The goal is to keep the amp usable even if the original app or its servers disappear one day.
 
-## Ce qu'elle fait
+Independent project, neither made nor endorsed by Positive Grid. It contains no code or content from their app.
 
-- se connecter à l'ampli et lire ses 4 boutons et le son en cours
-- activer, régler et remplacer les effets
-- créer des presets, avec ou sans ampli connecté, et leur choisir un logo
-- garder des presets sur le téléphone, les importer et les exporter en JSON
-- écrire un preset sur un bouton, après confirmation et copie de l'ancien
+> **Status:** tested with a simulated amp only. It has not been confirmed on a real Spark 40 yet, so turn the volume down for your first try.
 
-Les effets des packs payants ne sont pas proposés et rien n'est fait pour les débloquer.
+## What it does
 
-## Organisation
+- connects to the amp and reads its 4 buttons and the current sound
+- turns effects on and off, adjusts them and swaps them
+- creates presets, with or without an amp connected, each with its own logo
+- keeps presets on the phone, and imports and exports them as JSON
+- writes a preset to an amp button, after a confirmation and a copy of the old one
 
-| Fichier | Rôle |
+Effects from paid packs are not offered, and nothing is done to unlock them.
+
+## Install
+
+Download `Ampli-Local-test.apk` from the [latest release](../../releases/latest) and open it on an Android 8 or later phone. Android will ask you to allow installs from your browser or file app.
+
+## Languages
+
+The app follows the phone's language: French, or English for everything else. You can switch on the home screen.
+
+To add a language, translate the table in `assets/www/i18n.js`. `node tests/test.js` reports any missing text. The log is always in English, so it can be shared.
+
+## Layout
+
+| File | Role |
 |---|---|
-| `assets/www/protocol.js` | codage et décodage des messages |
-| `assets/www/engine.js` | file d'envoi, réponses, état de l'ampli |
-| `assets/www/catalog.js` | noms des effets et des réglages |
-| `assets/www/art.js` | dessins SVG originaux des effets |
-| `assets/www/logos.js` | logos SVG originaux des presets |
-| `assets/www/presets.js` | bibliothèque et importation |
-| `assets/www/simulator.js` | ampli virtuel, pour travailler sans ampli et pour les tests |
-| `assets/www/app.js` | interface |
-| `src/` | partie Android : Bluetooth, fichiers, autorisations |
+| `assets/www/i18n.js` | texts in French and English |
+| `assets/www/protocol.js` | message encoding and decoding |
+| `assets/www/engine.js` | send queue, replies, amp state |
+| `assets/www/catalog.js` | names of effects and settings |
+| `assets/www/art.js` | original SVG drawings of the effects |
+| `assets/www/logos.js` | original SVG preset logos |
+| `assets/www/presets.js` | library and import |
+| `assets/www/simulator.js` | virtual amp, for working without an amp and for the tests |
+| `assets/www/app.js` | user interface |
+| `src/` | Android side: Bluetooth, files, permissions |
 
-L'interface et le protocole sont en JavaScript simple, sans dépendance : ils peuvent être repris sur un autre système si Android change.
+The interface and the protocol are plain JavaScript with no dependencies, so they can be reused on another system if Android changes. Code comments are in French.
 
-## Construire et tester
+## Build and test
 
 ```
-APKTOOL=/chemin/apktool.jar ./build.sh
+APKTOOL=/path/to/apktool.jar ./build.sh
 node tests/test.js
 python3 tests/ui_test.py
 ```
 
-L'APK est signé avec `cle-de-test.jks` (mot de passe `amplilocal`), qui n'est pas dans le dépôt. Copiez la vôtre ici avant de construire : une mise à jour signée avec une autre clé obligerait à désinstaller l'appli, donc à perdre ses presets. Sans ce fichier, `build.sh` en crée une nouvelle. C'est une clé de test ; créez-en une privée avant de diffuser l'appli.
+Android Studio is not needed: the packages to install are listed at the top of `build.sh`. `ui_test.py` needs Playwright with Chromium.
 
-### Sur GitHub
+The APK is signed with `cle-de-test.jks` (password `amplilocal`), which is not in the repository. Copy yours here before building: an update signed with another key would force users to uninstall the app, and lose their presets. Without that file, `build.sh` creates a new key. It is a test key; create a private one before distributing your own version.
 
-À chaque envoi sur `main`, le workflow `APK` lance `tests/test.js` puis construit l'APK signé, à télécharger en bas de la page de l'exécution. La clé vient du secret `APK_SIGNING_KEY` (Settings, Secrets and variables, Actions), qui contient `cle-de-test.jks` en base64 :
+### On GitHub
+
+On every push to `main`, the `APK` workflow runs `tests/test.js`, then builds the signed APK. The key comes from the `APK_SIGNING_KEY` secret (Settings, Secrets and variables, Actions), which holds `cle-de-test.jks` in base64:
 
 ```
 base64 -w0 cle-de-test.jks
 ```
 
-Sans ce secret, seuls les tests sont lancés.
+Without that secret, only the tests run.
 
-Quand le numéro de version change dans `AndroidManifest.xml`, l'APK est aussi publié dans les « Releases », avec la section correspondante de `NOUVEAUTES.md`.
+When the version number changes in `AndroidManifest.xml`, the APK is also published as a release, with the matching section of `CHANGELOG.md`.
 
-## Format des presets
+## Preset format
 
 ```json
 {"format": "ampli-local", "version": 1, "presets": [
-  {"name": "Mon son", "bpm": 120, "pedals": [
+  {"name": "My sound", "bpm": 120, "pedals": [
     {"name": "bias.noisegate", "on": true, "params": [0.2, 0.2]}
   ]}
 ]}
 ```
 
-Il faut 7 effets, dans l'ordre noise gate, compresseur, saturation, ampli, modulation, delay, réverbe. Les réglages vont de 0 à 1.
+There must be 7 effects, in this order: noise gate, compressor, drive, amp, modulation, delay, reverb. Settings go from 0 to 1.
 
-## Licence
+## License
 
-Ampli Local est sous licence [MIT](LICENSE).
+Ampli Local is under the [MIT](LICENSE) license.
 
-Il s'appuie sur deux projets libres, qui gardent leur propre licence :
+It is based on two open-source projects, which keep their own licenses:
 
-- [Spark](https://github.com/paulhamsh/Spark) de Paul Hamshere, [Apache 2.0](licences-tiers/Spark-Apache-2.0.txt) : description du protocole Bluetooth et enregistrements utilisés dans les tests
-- [Ignitron](https://github.com/stangreg/Ignitron) de stangreg, [BSD 3 clauses](licences-tiers/Ignitron-BSD-3-Clause.txt) : noms des effets et de leurs réglages, traduits en français
+- [Spark](https://github.com/paulhamsh/Spark) by Paul Hamshere, [Apache 2.0](licences-tiers/Spark-Apache-2.0.txt): description of the Bluetooth protocol, and recordings used in the tests
+- [Ignitron](https://github.com/stangreg/Ignitron) by stangreg, [BSD 3-Clause](licences-tiers/Ignitron-BSD-3-Clause.txt): names of the effects and of their settings
 
-L'appli embarque ces mentions dans `assets/www/licences.txt`.
+The app ships these notices in `assets/www/licences.txt`.

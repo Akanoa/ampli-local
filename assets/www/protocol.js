@@ -201,7 +201,7 @@
 
   StreamParser.prototype._content = function (b) {
     if (b === 0xf0) {
-      if (this.chunk) this.onWarning('morceau interrompu');
+      if (this.chunk) this.onWarning('chunk interrupted');
       this.chunk = [b];
       return;
     }
@@ -213,13 +213,13 @@
       this._chunk(c);
     } else if (this.chunk.length > 400) {
       this.chunk = null;
-      this.onWarning('morceau trop long, ignoré');
+      this.onWarning('chunk too long, ignored');
     }
   };
 
   StreamParser.prototype._chunk = function (c) {
     if (c.length < 7 || c[1] !== 0x01) {
-      this.onWarning('morceau illisible : ' + toHex(c));
+      this.onWarning('unreadable chunk: ' + toHex(c));
       return;
     }
     var seq = c[2];
@@ -227,7 +227,7 @@
     var sub = c[5];
     var body = c.slice(6, -1);
     if (xor(body) !== c[3]) {
-      this.onWarning('somme de contrôle inattendue pour ' + toHex([cmd, sub]));
+      this.onWarning('unexpected checksum for ' + toHex([cmd, sub]));
     }
     var data = unpack7(body);
 
@@ -244,7 +244,7 @@
     var m = this.multi;
     if (!m || m.cmd !== cmd || m.next !== index || m.total !== total) {
       this.multi = null;
-      this.onWarning('preset incomplet, morceau ' + index + '/' + total);
+      this.onWarning('incomplete preset, chunk ' + index + '/' + total);
       return;
     }
     m.data = m.data.concat(data.slice(3, 3 + data[2]));
@@ -262,7 +262,7 @@
     this.p = 0;
   }
   Reader.prototype.byte = function () {
-    if (this.p >= this.d.length) throw new Error('message trop court');
+    if (this.p >= this.d.length) throw new Error('message too short');
     return this.d[this.p++];
   };
   Reader.prototype.uint = function () {
@@ -281,7 +281,7 @@
       b = this.byte();
       len = b === 0xd9 ? this.byte() : b - 0xa0;
     }
-    if (len < 0) throw new Error('texte illisible');
+    if (len < 0) throw new Error('unreadable text');
     var s = '';
     for (var i = 0; i < len; i++) {
       var c = this.byte();
@@ -290,7 +290,7 @@
     return s;
   };
   Reader.prototype.float = function () {
-    if (this.byte() !== 0xca) throw new Error('nombre illisible');
+    if (this.byte() !== 0xca) throw new Error('unreadable number');
     var view = new DataView(new ArrayBuffer(4));
     for (var i = 0; i < 4; i++) view.setUint8(i, this.byte());
     return view.getFloat32(0, false);
@@ -334,7 +334,7 @@
     preset.icon = r.string();
     preset.bpm = r.float();
     var count = r.byte() - 0x90;
-    if (count < 1 || count > 15) throw new Error('nombre d’effets inattendu');
+    if (count < 1 || count > 15) throw new Error('unexpected number of effects');
     preset.pedals = [];
     for (var i = 0; i < count; i++) {
       var pedal = { name: r.string(), on: r.bool(), params: [] };

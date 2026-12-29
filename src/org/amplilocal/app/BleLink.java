@@ -60,17 +60,17 @@ final class BleLink implements Link {
         attempts++;
         discovering = false;
         mtu = 23;
-        listener.onLog("BLE : tentative " + attempts);
+        listener.onLog("BLE: attempt " + attempts);
         gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE);
         main.removeCallbacks(giveUp);
         main.postDelayed(giveUp, 15000);
-        if (gatt == null) retryOrFail("connexion refusée par Android");
+        if (gatt == null) retryOrFail("connection refused by Android");
     }
 
     private final Runnable giveUp = new Runnable() {
         @Override
         public void run() {
-            if (!ready && !closed) retryOrFail("délai dépassé");
+            if (!ready && !closed) retryOrFail("timed out");
         }
     };
 
@@ -86,12 +86,12 @@ final class BleLink implements Link {
         public void run() {
             if (closed || discovering || gatt == null) return;
             discovering = true;
-            if (!gatt.discoverServices()) retryOrFail("services illisibles");
+            if (!gatt.discoverServices()) retryOrFail("services unreadable");
         }
     };
 
     private void retryOrFail(String reason) {
-        listener.onLog("BLE : " + reason);
+        listener.onLog("BLE: " + reason);
         releaseGatt();
         if (closed) return;
         if (attempts < MAX_ATTEMPTS) {
@@ -119,7 +119,7 @@ final class BleLink implements Link {
                 g.disconnect();
                 g.close();
             } catch (RuntimeException e) {
-                listener.onLog("BLE : fermeture, " + e);
+                listener.onLog("BLE: closing, " + e);
             }
         }
     }
@@ -170,7 +170,7 @@ final class BleLink implements Link {
         @Override
         public void run() {
             if (!writing) return;
-            listener.onLog("BLE : envoi sans confirmation");
+            listener.onLog("BLE: sending without confirmation");
             writing = false;
             pump.run();
         }
@@ -197,7 +197,7 @@ final class BleLink implements Link {
                 public void run() {
                     if (g != gatt) return;
                     if (status == BluetoothGatt.GATT_SUCCESS) mtu = newMtu;
-                    listener.onLog("BLE : taille de paquet " + mtu);
+                    listener.onLog("BLE: packet size " + mtu);
                     main.removeCallbacks(discover);
                     discover.run();
                 }
@@ -221,7 +221,7 @@ final class BleLink implements Link {
                 public void run() {
                     if (g != gatt || ready) return;
                     if (status == BluetoothGatt.GATT_SUCCESS) becomeReady();
-                    else retryOrFail("abonnement refusé (" + status + ")");
+                    else retryOrFail("subscription refused (" + status + ")");
                 }
             });
         }
@@ -234,7 +234,7 @@ final class BleLink implements Link {
                     if (g != gatt) return;
                     main.removeCallbacks(writeStuck);
                     writing = false;
-                    if (status != BluetoothGatt.GATT_SUCCESS) listener.onLog("BLE : erreur d’envoi " + status);
+                    if (status != BluetoothGatt.GATT_SUCCESS) listener.onLog("BLE: send error " + status);
                     pump.run();
                 }
             });
@@ -257,16 +257,16 @@ final class BleLink implements Link {
     private void connectionChanged(BluetoothGatt g, int status, int state) {
         if (closed || g != gatt) return;
         if (state == BluetoothProfile.STATE_CONNECTED) {
-            listener.onLog("BLE : connecté");
+            listener.onLog("BLE: connected");
             // Sans réponse sur la taille de paquet, on continue avec la taille minimale.
             if (gatt.requestMtu(WANTED_MTU)) main.postDelayed(discover, 2500);
             else discover.run();
         } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
             if (ready) {
-                listener.onLog("BLE : déconnecté (" + status + ")");
+                listener.onLog("BLE: disconnected (" + status + ")");
                 fail("La connexion avec l’ampli a été perdue.");
             } else {
-                retryOrFail("échec (" + status + ")");
+                retryOrFail("failed (" + status + ")");
             }
         }
     }
@@ -276,7 +276,7 @@ final class BleLink implements Link {
         if (service == null) {
             StringBuilder found = new StringBuilder();
             for (BluetoothGattService s : gatt.getServices()) found.append(' ').append(s.getUuid());
-            listener.onLog("BLE : services trouvés" + found);
+            listener.onLog("BLE: services found" + found);
             fail("Cet appareil ne répond pas comme un Spark 40.");
             return;
         }
@@ -292,7 +292,7 @@ final class BleLink implements Link {
         writer.setWriteType(confirmed
                 ? BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
                 : BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
-        listener.onLog("BLE : service trouvé, écriture " + (confirmed ? "confirmée" : "directe") + " (" + props + ")");
+        listener.onLog("BLE: service found, write " + (confirmed ? "with response" : "without response") + " (" + props + ")");
 
         gatt.setCharacteristicNotification(notify, true);
         BluetoothGattDescriptor cccd = notify.getDescriptor(CCCD);
@@ -301,7 +301,7 @@ final class BleLink implements Link {
             return;
         }
         cccd.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-        if (!gatt.writeDescriptor(cccd)) retryOrFail("abonnement impossible");
+        if (!gatt.writeDescriptor(cccd)) retryOrFail("could not subscribe");
     }
 
     private void becomeReady() {

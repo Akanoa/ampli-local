@@ -7,6 +7,9 @@ const { Simulator } = require('../assets/www/simulator.js');
 const Catalog = require('../assets/www/catalog.js');
 const Art = require('../assets/www/art.js');
 const Presets = require('../assets/www/presets.js');
+const I18n = require('../assets/www/i18n.js');
+const fs = require('fs');
+const path = require('path');
 const Logos = require('../assets/www/logos.js');
 
 const tests = [];
@@ -151,7 +154,7 @@ test('un message perdu est renvoyé', async () => {
   sim.dropNext = 1;
   await engine.start();
   assert.strictEqual(engine.state.live.name, 'Demo clair');
-  assert.ok(log.some((l) => l.includes('nouvel essai')));
+  assert.ok(log.some((l) => l.includes('trying again')));
   engine.stop();
 });
 
@@ -228,7 +231,7 @@ test('déconnexion pendant un échange : pas de promesse suspendue', async () =>
   const p = engine.start();
   await wait(30);
   engine.stop();
-  await assert.rejects(p, /déconnecté/);
+  await assert.rejects(p, /disconnected/);
 });
 
 test('ampli muet : erreur claire', async () => {
@@ -444,6 +447,86 @@ test('presets existants : chacun reçoit un logo selon son ampli, sans toucher a
     for (let i = 0; i < 40; i++) { const l = Logos.suggest(s.id, taken); assert.ok(Logos.svg(l), l); taken.push(l); }
     assert.strictEqual(new Set(taken).size, 32);
   });
+});
+
+// ---- traductions
+
+const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const www = (file) => read('assets/www/' + file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/** Tous les textes que l'appli peut demander à traduire. */
+function wanted() {
+  const texts = new Set();
+  ['app.js', 'catalog.js', 'presets.js'].forEach((file) => {
+    for (const m of www(file).matchAll(/\bt\((?=([^\n]*))/g)) {
+      const first = /^'((?:[^'\\]|\\.)*)'/.exec(m[1]);
+      if (first) texts.add(first[1]);
+      const either = /^[\w. ]+ \? '([^']*)' : '([^']*)'/.exec(m[1]);
+      if (either) { texts.add(either[1]); texts.add(either[2]); }
+    }
+  });
+  for (const m of read('assets/www/index.html').matchAll(/data-t="([^"]*)"/g)) texts.add(m[1]);
+  for (const m of www('engine.js').matchAll(/new Error\('([^']*[A-ZÀ-Ý][^']* [^']*)'\)/g)) texts.add(m[1]);
+  Catalog.families.forEach((f) => {
+    texts.add(f.label);
+    Object.keys(f.effects).forEach((name) => {
+      if (/[^\x00-\x7f]|bias/.test(f.effects[name][0] + name)) texts.add(f.effects[name][0]);
+      f.effects[name][1].forEach((p) => texts.add(p.replace(/^\[|\]$/g, '')));
+    });
+  });
+  Object.values(Catalog.ampInfo).forEach((a) => { if (/canal|Ampli/.test(a[1])) texts.add(a[1]); });
+  Logos.ids.forEach((id) => texts.add(Logos.label(id)));
+  Logos.colors.forEach((c) => texts.add(c.label));
+  // Côté Android : les phrases passées à l'interface, y compris celles coupées en deux lignes.
+  ['BleLink', 'ClassicLink', 'Finder', 'MainActivity'].forEach((file) => {
+    const java = read('src/org/amplilocal/app/' + file + '.java').replace(/"\s*\+\s*"/g, '');
+    for (const m of java.matchAll(/(?:fail|lost|onEnd|emitMessage|emitText)\((?:"toast", |"[a-z-]+", |failureEvent, )?"([^"]*\.)"/g)) texts.add(m[1]);
+  });
+  texts.add('Ampli sans nom');
+  return texts;
+}
+
+test('traduction : aucun texte ne manque et aucun ne sert à rien', () => {
+  const texts = wanted();
+  assert.ok(texts.size > 230, String(texts.size));
+  Object.keys(I18n.names).filter((l) => l !== 'fr').forEach((l) => {
+    const table = I18n.tables[l];
+    assert.deepStrictEqual([...texts].filter((x) => !(x in table)), [], 'manquants en ' + l);
+    assert.deepStrictEqual(Object.keys(table).filter((x) => !texts.has(x)), [], 'inutiles en ' + l);
+    const holes = (x) => (x.match(/\{\d\}/g) || []).sort().join();
+    Object.keys(table).forEach((x) => {
+      assert.strictEqual(holes(table[x]), holes(x), x);
+      assert.ok(table[x] && !/[«»]|[éèêàùç]| [:;?!]/.test(table[x]), 'encore du français : ' + table[x]);
+    });
+  });
+});
+
+test('traduction : pas de texte français écrit hors de t()', () => {
+  ['app.js', 'engine.js', 'protocol.js'].forEach((file) => {
+    www(file).split('\n').forEach((row) => {
+      for (const m of row.matchAll(/'((?:[^'\\]|\\.)*)'/g)) {
+        if (!/[éèêàùçÉÀ«»’…]/.test(m[1]) || m[1] === '…' || m[1] === 'Passer en français') continue;
+        const before = row.slice(0, m.index);
+        assert.ok(/\bt\([^)]*$/.test(before) || file === 'engine.js' && /new Error\($/.test(before), file + ' : ' + row.trim());
+      }
+    });
+  });
+});
+
+test('traduction : langue inconnue en anglais, recherche dans les deux langues', () => {
+  assert.deepStrictEqual(['fr-CA', 'en-GB', 'de-DE', '', undefined, 'constructor'].map(I18n.pick), ['fr', 'en', 'en', 'en', 'en', 'en']);
+  try {
+    I18n.use('en');
+    assert.strictEqual(Catalog.effectLabel('bias.reverb'), 'Reverb');
+    assert.strictEqual(Catalog.effectLabel('JH.Truc'), 'Truc (paid pack)');
+    assert.strictEqual(Catalog.param('Twin', 1).label, 'Treble');
+    assert.strictEqual(Catalog.ampSpecs('Plexi'), 'Head, 100 W');
+    assert.strictEqual(Catalog.param('GuitarEQ6', 5).label, '1.6 kHz');
+    ['reverb', 'réverbe'].forEach((q) => assert.ok(Catalog.search(q).some((x) => x.name === 'bias.reverb'), q));
+    ['compressor', 'compresseur'].forEach((q) => assert.strictEqual(Catalog.search(q).filter((x) => x.family.id === 'comp').length, 5, q));
+    assert.strictEqual(I18n.t('Bouton {0}, {1}', 2, 'Solo {0}'), 'Button 2, Solo {0}');
+    assert.strictEqual(I18n.t('Mon preset à moi'), 'Mon preset à moi');
+  } finally { I18n.use('fr'); }
 });
 
 (async () => {

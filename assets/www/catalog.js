@@ -6,6 +6,9 @@
 (function (root) {
   'use strict';
 
+  var I18n = typeof module !== 'undefined' && module.exports ? require('./i18n.js') : root.I18n;
+  var t = I18n.t;
+
   var AMP = ['Gain', 'Aigus', 'Médiums', 'Graves', 'Volume'];
 
   // Un réglage entre crochets est un interrupteur.
@@ -130,7 +133,7 @@
   function ampSpecs(name) {
     var a = ampInfo[name];
     if (!a || !a[2]) return '';
-    var format = a[2] === 'tete' ? 'Tête' : a[2] === 'combo' ? 'Combo' : 'Combo ' + a[2].replace('x', '×');
+    var format = a[2] === 'tete' ? t('Tête') : a[2] === 'combo' ? t('Combo') : 'Combo ' + a[2].replace('x', '×');
     return format + (a[3] ? ', ' + a[3] + ' W' : '');
   }
 
@@ -153,8 +156,8 @@
 
   function effectLabel(name) {
     var e = find(name);
-    if (e) return e.label;
-    return name.indexOf('JH.') === 0 ? name.slice(3) + ' (pack payant)' : name;
+    if (e) return t(e.label);
+    return name.indexOf('JH.') === 0 ? t('{0} (pack payant)', name.slice(3)) : name;
   }
 
   function param(name, index) {
@@ -163,7 +166,7 @@
     var isSwitch = !!raw && raw.charAt(0) === '[';
     return {
       known: !!raw,
-      label: raw ? raw.replace(/^\[|\]$/g, '') : 'Réglage ' + (index + 1),
+      label: raw ? t(raw.replace(/^\[|\]$/g, '')) : t('Réglage {0}', index + 1),
       isSwitch: isSwitch,
       choices: choices[name + ':' + index] || null
     };
@@ -192,9 +195,9 @@
   }
 
   function norm(text) {
-    var t = String(text).toLowerCase();
-    if (t.normalize) t = t.normalize('NFD');
-    return t.replace(/[^a-z0-9]/g, '');
+    var s = String(text).toLowerCase();
+    if (s.normalize) s = s.normalize('NFD');
+    return s.replace(/[^a-z0-9]/g, '');
   }
 
   /**
@@ -211,13 +214,13 @@
         var info = ampInfo[name] || ['', ''];
         if (sound && info[0] !== sound) return;
         var kind = sounds.filter(function (x) { return x.id === info[0]; })[0];
-        var fields = [norm(f.effects[name][0]), norm(name), norm(info[1]), norm(ampSpecs(name).replace('×', 'x'))]
-          .concat(kind ? [norm(kind.id)].concat(kind.words.split(' ')) : [], family ? [] : [norm(f.label)]);
+        var fields = [norm(f.effects[name][0]), norm(t(f.effects[name][0])), norm(name), norm(info[1]), norm(t(info[1])), norm(ampSpecs(name).replace('×', 'x'))]
+          .concat(kind ? [norm(kind.id)].concat(kind.words.split(' ')) : [], family ? [] : [norm(f.label), norm(t(f.label))]);
         var ok = words.every(function (w) {
-          return fields.some(function (t) { return t.indexOf(w) >= 0; });
+          return fields.some(function (field) { return field.indexOf(w) >= 0; });
         });
         if (ok) {
-          group.push({ family: f, name: name, label: f.effects[name][0], sound: info[0], like: info[1],
+          group.push({ family: f, name: name, label: t(f.effects[name][0]), sound: info[0], like: t(info[1]),
             rank: kind ? sounds.indexOf(kind) * 100 + group.length : group.length });
         }
       });

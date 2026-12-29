@@ -49,7 +49,7 @@ def check(name, ok):
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=2, has_touch=True)
+        context = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=2, has_touch=True, locale="fr-FR")
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -359,7 +359,7 @@ def main():
         page.wait_for_timeout(300)
         shot("8-journal")
         page.click("text=Partager le journal")
-        check("journal partagé", "0211" in page.evaluate("shared") and "Micrologiciel 1.7.9.3" in page.evaluate("shared"))
+        check("journal partagé", "0211" in page.evaluate("shared") and "Firmware 1.7.9.3" in page.evaluate("shared"))
         check("aucune erreur dans le journal", "ERREUR" not in page.evaluate("shared"))
 
         check("bouton retour : revient à l'ampli", page.evaluate("onBack()") is True and page.is_visible("#view-amp"))
@@ -529,6 +529,113 @@ def main():
               == [(p["uuid"], p["name"], p["pedals"]) for p in before])
         if SHOTS:
             updated.screenshot(path=str(SHOTS / "10-anciens-presets.png"))
+        # ---- La même appli sur un téléphone en anglais
+        abroad = browser.new_context(viewport={"width": 390, "height": 780}, device_scale_factor=2, has_touch=True, locale="en-US")
+        en = abroad.new_page()
+        en.on("pageerror", lambda e: errors.append(str(e)))
+        en.add_init_script("window.disk = {'presets.json': " + json.dumps(old) + "};" + FAKE_NATIVE)
+        en.goto(PAGE)
+        leftovers = {}
+
+        def seen(name):
+            """Relève tout texte resté en français, étiquettes invisibles comprises."""
+            found = en.evaluate("""() => {
+              const table = I18n.tables.en, out = [];
+              const look = (s) => { s = (s || '').trim(); if (s && ((s in table && table[s] !== s) || /[éèêàùçœÉÀ«»]| [:;?!]/.test(s))) out.push(s); };
+              document.querySelectorAll('body *').forEach((e) => {
+                if (e.closest('script, #log-text, [lang=fr]')) return;
+                e.childNodes.forEach((n) => { if (n.nodeType === 3) look(n.textContent); });
+                ['aria-label', 'placeholder', 'title'].forEach((a) => look(e.getAttribute(a)));
+              });
+              return out;
+            }""")
+            if found:
+                leftovers[name] = found
+            if en.evaluate("document.documentElement.scrollWidth > innerWidth || "
+                           "[...document.querySelectorAll('main, .panel, .results')].some((e) => e.scrollWidth > e.clientWidth)"):
+                leftovers[name + " (débordement)"] = True
+            if SHOTS:
+                en.screenshot(path=str(SHOTS / ("en-" + name + ".png")))
+
+        for width, suffix in ((390, ""), (320, "-petit")):
+            en.set_viewport_size({"width": width, "height": 780})
+            seen("1-accueil" + suffix)
+            en.click("#tabs >> text=My presets")
+            seen("2-presets" + suffix)
+            en.locator(".row").first.click()
+            seen("3-fiche" + suffix)
+            en.click("text=Change the logo")
+            seen("4-logo" + suffix)
+            en.click("text=Done")
+            en.click("#tabs >> text=Log")
+            seen("5-journal" + suffix)
+            en.click("#tabs >> text=Sound")
+            en.click("text=Use without an amp")
+            en.wait_for_selector(".playing strong:has-text('New sound')")
+            for i in range(7):
+                if en.locator(".tune").nth(i).get_attribute("aria-expanded") == "false":
+                    en.locator(".tune").nth(i).click()
+            seen("6-son" + suffix)
+            for i in range(7):
+                en.locator(".tune").nth(i).click()
+            for i in (1, 2, 3, 4, 5):
+                en.click(f"#pedal-{i} .open")
+                tiles = en.locator(".tile")
+                for n in range(tiles.count()):
+                    tiles.nth(n).click()
+                    en.wait_for_timeout(60)
+                seen(f"7-choix-{i}" + suffix)
+                en.click(".search-bar >> text=Done")
+                en.locator(f"#pedal-{i} .tune").click()
+                seen(f"8-reglages-{i}" + suffix)
+                en.locator(f"#pedal-{i} .tune").click()
+            en.click(".finder")
+            en.fill("#sheet input", "zzz")
+            seen("9-recherche" + suffix)
+            en.click(".search-bar >> text=Done")
+            en.click(".actions >> text=Create a preset")
+            en.click("#sheet >> text=Choose a logo")
+            en.click("#sheet >> text=Save")
+            seen("10-creer" + suffix)
+            en.fill("#sheet input", "Road trip" + suffix)
+            en.click("#sheet >> text=Save")
+            en.wait_for_selector("#toast:not([hidden])")
+            seen("11-cree" + suffix)
+            en.click("#pedal-6 .switch" if not suffix else "#pedal-0 .switch")  # un son différent à chaque passage
+            en.wait_for_timeout(100)
+            en.click(".actions >> text=Save")
+            seen("12-enregistrer" + suffix)
+            en.click("#sheet >> text=Cancel")
+            en.click(".actions >> text=Start over")
+            en.wait_for_selector("#toast:not([hidden])")
+            seen("13-quitte" + suffix)
+            en.click("#link-button")
+            en.click("#tabs >> text=My presets")
+            en.click("text=Recover a sound")
+            seen("14-recuperer" + suffix)
+            en.click("#sheet >> text=Close")
+            en.click("#tabs >> text=Sound")
+
+        en.click("text=Find the amp")
+        en.wait_for_selector("text=Spark 40 BLE")
+        seen("15-recherche-ampli")
+        en.click("text=Spark 40 BLE")
+        en.wait_for_selector("text=Demo acoustique")
+        seen("16-connecte")
+        en.click(".actions >> text=Save")
+        en.click("#sheet .slot >> nth=1")
+        seen("17-remplacer")
+        en.click("#sheet button.main")
+        en.wait_for_selector("#toast:not([hidden])")
+        seen("18-remplace")
+        en.evaluate("onNative('disconnected', {message: 'L’envoi vers l’ampli est bloqué. Reconnectez-vous.'})")
+        seen("19-coupure")
+        check("anglais : aucun texte français, rien ne déborde : " + json.dumps(leftovers, ensure_ascii=False)[:600], not leftovers)
+        check("anglais : langue de la page et point décimal", en.evaluate("document.documentElement.lang") == "en")
+        en.click("text=Passer en français")
+        check("bascule en français, retenue", "Allumez l’ampli" in en.inner_text("#view-amp") and en.inner_text("#tabs").split()[0] == "Son"
+              and en.evaluate("JSON.parse(disk['settings.json']).lang") == "fr" and "Switch to English" in en.inner_text("#view-amp"))
+
         check("aucune erreur JavaScript : " + "; ".join(errors), not errors)
         browser.close()
 
