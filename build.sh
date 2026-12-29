@@ -22,7 +22,7 @@ dalvik-exchange --dex --min-sdk-version=26 --output=$OUT/classes.dex $OUT/classe
 zipalign -f -p 4 $OUT/raw.apk $OUT/aligned.apk
 [ -f cle-de-test.jks ] || echo "Attention : clé absente, une nouvelle est créée. L'APK ne pourra pas mettre à jour une appli déjà installée."
 [ -f cle-de-test.jks ] || keytool -genkeypair -keystore cle-de-test.jks -storepass amplilocal -keypass amplilocal \
-  -alias test -keyalg RSA -keysize 3072 -validity 18250 -dname "CN=Ampli Local (cle de test)"
+  -alias test -keyalg RSA -keysize 3072 -validity 18250 -dname "CN=Everamp (cle de test)"
 apksigner sign --ks cle-de-test.jks --ks-pass pass:amplilocal --key-pass pass:amplilocal \
-  --out $OUT/Ampli-Local-test.apk $OUT/aligned.apk
-apksigner verify --min-sdk-version 26 $OUT/Ampli-Local-test.apk && echo "OK : $OUT/Ampli-Local-test.apk"
+  --out $OUT/Everamp.apk $OUT/aligned.apk
+apksigner verify --min-sdk-version 26 $OUT/Everamp.apk && echo "OK : $OUT/Everamp.apk"

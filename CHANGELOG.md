@@ -3,6 +3,16 @@
 The `APK` workflow publishes the section of the current version as a release.
 Le workflow `APK` publie la section de la version en cours dans les « Releases ».
 
+## 0.24
+
+- Ampli Local is now called **Everamp**. It installs as an update and keeps your presets
+- Confirmed working on a real Spark 40
+
+**En français**
+
+- Ampli Local s'appelle maintenant **Everamp**. Il s'installe comme une mise à jour et garde vos presets
+- Fonctionnement confirmé sur un vrai Spark 40
+
 ## 0.23
 
 - My presets: your list now comes first, with a line explaining the page

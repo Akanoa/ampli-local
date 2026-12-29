@@ -1,5 +1,5 @@
 /*
- * Ampli Local - noms des effets et de leurs réglages.
+ * Everamp - noms des effets et de leurs réglages.
  * Correspondances tirées de la référence publiée par Ignitron (BSD 3 clauses).
  * Les effets des packs payants (JH.*) ne sont pas proposés au choix.
  */

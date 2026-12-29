@@ -1,5 +1,5 @@
 /*
- * Ampli Local - codage et décodage des messages Bluetooth du Spark 40.
+ * Everamp - codage et décodage des messages Bluetooth du Spark 40.
  *
  * Écrit d'après la documentation publique de Paul Hamshere
  * (github.com/paulhamsh/Spark, licence Apache 2.0), complétée par la lecture

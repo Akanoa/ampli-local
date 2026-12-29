@@ -1,5 +1,5 @@
 /*
- * Ampli Local - dialogue avec l'ampli : file d'envoi, attente des réponses,
+ * Everamp - dialogue avec l'ampli : file d'envoi, attente des réponses,
  * et copie locale de l'état de l'ampli.
  */
 (function (root) {

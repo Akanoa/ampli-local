@@ -1,5 +1,5 @@
 /*
- * Ampli Local - un petit dessin SVG par effet.
+ * Everamp - un petit dessin SVG par effet.
  * Dessins originaux : une forme par famille, puis une couleur et un motif par effet.
  * Tout tient dans une case de 48 x 48 ; aucun fichier image.
  */

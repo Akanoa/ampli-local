@@ -1,5 +1,5 @@
 /*
- * Ampli Local - logos des presets. Dessins originaux, un par identifiant.
+ * Everamp - logos des presets. Dessins originaux, un par identifiant.
  * Un logo s'écrit « dessin:couleur », par exemple « flamme:rouge ».
  */
 (function (root) {

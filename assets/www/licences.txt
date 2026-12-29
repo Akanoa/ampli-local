@@ -1,9 +1,9 @@
-Ampli Local is based on two open-source projects.
+Everamp is based on two open-source projects.
 
 1. Spark, by Paul Hamshere - https://github.com/paulhamsh/Spark
    Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
    Description of the Bluetooth protocol, and recordings used in the tests.
-   Ampli Local's code was rewritten in JavaScript.
+   Everamp's code was rewritten in JavaScript.
 
 2. Ignitron, by stangreg - https://github.com/stangreg/Ignitron
    Names of the effects and of their settings.

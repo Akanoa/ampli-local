@@ -1,5 +1,5 @@
 /*
- * Ampli Local - interface.
+ * Everamp - interface.
  * window.Native est fourni par l'appli Android (voir Bridge.java) ; sans lui,
  * la page fonctionne dans un navigateur, en démonstration seulement.
  */
@@ -545,7 +545,7 @@
     var s = engine.state;
     var lamp = $('lamp');
     lamp.className = 'lamp' + (link === 'off' || offline ? '' : link === 'on' ? ' on' : ' wait');
-    $('amp-name').textContent = offline ? t('Sans ampli') : s.name || 'Ampli Local';
+    $('amp-name').textContent = offline ? t('Sans ampli') : s.name || 'Everamp';
     $('amp-status').textContent = {
       off: t('Non connecté'),
       scanning: t('Recherche de l’ampli…'),
@@ -1210,7 +1210,7 @@
       root.appendChild(h('p', { 'class': 'dim' },
         t('Les échanges avec l’ampli. En cas de problème, partagez ce texte pour qu’on trouve la cause. Il contient les noms et réglages des presets.')));
       root.appendChild(stack([button(t('Partager le journal'), function () {
-        var text = 'Ampli Local ' + (native ? native.version() + '\n' + native.deviceInfo() : 'browser') +
+        var text = 'Everamp ' + (native ? native.version() + '\n' + native.deviceInfo() : 'browser') +
           '\nFirmware ' + (engine.state.firmware || 'unknown') + '\n\n' + logLines.join('\n');
         if (native) native.shareText(text, t('Partager le journal'));
         else toast(t('Disponible dans l’appli Android.'));

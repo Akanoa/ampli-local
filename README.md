@@ -1,14 +1,16 @@
 **English** | [Français](README.fr.md)
 
-# Ampli Local
+# Everamp
 
-A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.23.
+**Keep your Spark 40 playing, whatever happens to its servers.**
+
+A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.24.
 
 The goal is to keep the amp usable even if the original app or its servers disappear one day.
 
 Independent project, neither made nor endorsed by Positive Grid. It contains no code or content from their app.
 
-> **Status:** tested with a simulated amp only. It has not been confirmed on a real Spark 40 yet, so turn the volume down for your first try.
+> **Status:** works on a real Spark 40. Automated tests run on a simulated amp, so not every case has been checked on the real one: turn the volume down for your first try.
 
 ## What it does
 
@@ -22,7 +24,7 @@ Effects from paid packs are not offered, and nothing is done to unlock them.
 
 ## Install
 
-Download `Ampli-Local-test.apk` from the [latest release](../../releases/latest) and open it on an Android 8 or later phone. Android will ask you to allow installs from your browser or file app.
+Download `Everamp.apk` from the [latest release](../../releases/latest) and open it on an Android 8 or later phone. Android will ask you to allow installs from your browser or file app.
 
 ## Languages
 
@@ -46,6 +48,8 @@ To add a language, translate the table in `assets/www/i18n.js`. `node tests/test
 | `src/` | Android side: Bluetooth, files, permissions |
 
 The interface and the protocol are plain JavaScript with no dependencies, so they can be reused on another system if Android changes. Code comments are in French.
+
+The app was first called Ampli Local. Its Android identifier is still `org.amplilocal.app`, so that updates keep existing presets.
 
 ## Build and test
 
@@ -74,7 +78,7 @@ When the version number changes in `AndroidManifest.xml`, the APK is also publis
 ## Preset format
 
 ```json
-{"format": "ampli-local", "version": 1, "presets": [
+{"format": "everamp", "version": 1, "presets": [
   {"name": "My sound", "bpm": 120, "pedals": [
     {"name": "bias.noisegate", "on": true, "params": [0.2, 0.2]}
   ]}
@@ -85,7 +89,7 @@ There must be 7 effects, in this order: noise gate, compressor, drive, amp, modu
 
 ## License
 
-Ampli Local is under the [MIT](LICENSE) license.
+Everamp is under the [MIT](LICENSE) license.
 
 It is based on two open-source projects, which keep their own licenses:
 

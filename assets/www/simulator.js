@@ -1,5 +1,5 @@
 /*
- * Ampli Local - faux Spark 40, pour travailler sans ampli et pour les tests.
+ * Everamp - faux Spark 40, pour travailler sans ampli et pour les tests.
  * Il reçoit et renvoie de vrais blocs, donc tout le protocole est exercé.
  */
 (function (root) {

@@ -1,5 +1,5 @@
 /*
- * Ampli Local - presets enregistrés sur le téléphone, et lecture de fichiers.
+ * Everamp - presets enregistrés sur le téléphone, et lecture de fichiers.
  */
 (function (root) {
   'use strict';
@@ -101,7 +101,7 @@
   };
 
   Library.prototype.toJson = function () {
-    return JSON.stringify({ format: 'ampli-local', version: 1, presets: this.items }, null, 1);
+    return JSON.stringify({ format: 'everamp', version: 1, presets: this.items }, null, 1);
   };
 
   Library.prototype.uniqueName = function (name) {

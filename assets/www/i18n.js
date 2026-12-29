@@ -1,5 +1,5 @@
 /*
- * Ampli Local - languages. French texts are the keys; English is looked up here.
+ * Everamp - languages. French texts are the keys; English is looked up here.
  * To add a language: copy the `en` table under a new code, translate the right-hand side,
  * then add the code to `names`. tests/test.js reports any missing text.
  */
@@ -112,8 +112,8 @@
     'Connexion impossible. Vérifiez que l’ampli est appairé dans les réglages Bluetooth du téléphone.': 'Could not connect. Check that the amp is paired in the phone’s Bluetooth settings.',
     'Le Bluetooth est éteint.': 'Bluetooth is off.', 'Ampli sans nom': 'Unnamed amp',
     'La recherche Bluetooth a échoué. Éteignez puis rallumez le Bluetooth du téléphone.': 'The Bluetooth search failed. Turn the phone’s Bluetooth off and on.',
-    'Android bloque l’accès aux appareils à proximité. Autorisez-le dans Réglages > Applications > Ampli Local > Autorisations.':
-      'Android is blocking access to nearby devices. Allow it in Settings > Apps > Ampli Local > Permissions.',
+    'Android bloque l’accès aux appareils à proximité. Autorisez-le dans Réglages > Applications > Everamp > Autorisations.':
+      'Android is blocking access to nearby devices. Allow it in Settings > Apps > Everamp > Permissions.',
     'Ce téléphone n’a pas de Bluetooth.': 'This phone has no Bluetooth.', 'Activez le Bluetooth pour joindre l’ampli.': 'Turn on Bluetooth to reach the amp.',
     'Le Bluetooth du téléphone a renvoyé une erreur. Le détail est dans le journal, dans Options.': 'The phone’s Bluetooth returned an error. Details are in the log, in Options.',
     'Activez la localisation du téléphone : cette version d’Android l’exige pour chercher des appareils Bluetooth.':

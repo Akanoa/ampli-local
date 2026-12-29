@@ -1,8 +1,10 @@
 [English](README.md) | **Français**
 
-# Ampli Local
+# Everamp
 
-Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.23.
+**Votre Spark 40 continue de jouer, quoi qu'il arrive à ses serveurs.**
+
+Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.24.
 
 Projet indépendant, ni fait ni approuvé par Positive Grid. Il ne contient aucun code ni contenu de leur appli.
 
@@ -35,6 +37,8 @@ L'interface et le protocole sont en JavaScript simple, sans dépendance : ils pe
 
 L'appli suit la langue du téléphone : français, ou anglais pour toutes les autres. On peut en changer dans l'onglet Options. Pour ajouter une langue, traduisez la table de `assets/www/i18n.js` ; `node tests/test.js` signale les textes oubliés. Le journal pour développeurs (Options, Avancé) est toujours en anglais, pour pouvoir être partagé.
 
+L'appli s'appelait d'abord Ampli Local. Son identifiant Android reste `org.amplilocal.app`, pour que les mises à jour gardent les presets.
+
 ## Construire et tester
 
 ```
@@ -60,7 +64,7 @@ Quand le numéro de version change dans `AndroidManifest.xml`, l'APK est aussi p
 ## Format des presets
 
 ```json
-{"format": "ampli-local", "version": 1, "presets": [
+{"format": "everamp", "version": 1, "presets": [
   {"name": "Mon son", "bpm": 120, "pedals": [
     {"name": "bias.noisegate", "on": true, "params": [0.2, 0.2]}
   ]}
@@ -71,7 +75,7 @@ Il faut 7 effets, dans l'ordre noise gate, compresseur, saturation, ampli, modul
 
 ## Licence
 
-Ampli Local est sous licence [MIT](LICENSE).
+Everamp est sous licence [MIT](LICENSE).
 
 Il s'appuie sur deux projets libres, qui gardent leur propre licence :
 

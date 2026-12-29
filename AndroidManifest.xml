@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pas d'autorisation INTERNET : Android empêche donc toute connexion réseau. -->
+<!-- Pas d'autorisation INTERNET : Android empêche donc toute connexion réseau.
+     « org.amplilocal.app » vient du premier nom de l'appli. Ne pas le changer : Android y verrait
+     une autre appli, sans les presets déjà enregistrés. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.amplilocal.app"
-    android:versionCode="23"
-    android:versionName="0.23-test">
+    android:versionCode="24"
+    android:versionName="0.24-test">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -20,7 +22,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
 
     <application
-        android:label="Ampli Local"
+        android:label="Everamp"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
         android:allowBackup="true"

@@ -129,7 +129,7 @@ public final class MainActivity extends Activity {
                             : Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED;
                     if (refused) {
                         emitMessage(failureEvent, "Android bloque l’accès aux appareils à proximité. Autorisez-le dans "
-                                + "Réglages > Applications > Ampli Local > Autorisations.");
+                                + "Réglages > Applications > Everamp > Autorisations.");
                     } else {
                         withBluetooth(failureEvent, action);
                     }
@@ -381,7 +381,7 @@ public final class MainActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface
         public String version() {
-            return "0.23-test";
+            return "0.24-test";
         }
 
         @JavascriptInterface
@@ -501,7 +501,7 @@ public final class MainActivity extends Activity {
                 public void run() {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("text/plain");
-                    i.putExtra(Intent.EXTRA_SUBJECT, "Ampli Local log");
+                    i.putExtra(Intent.EXTRA_SUBJECT, "Everamp log");
                     // Android refuse les partages trop longs : on garde le début et la fin.
                     i.putExtra(Intent.EXTRA_TEXT, text.length() <= MAX_SHARE ? text
                             : text.substring(0, 2000) + "\n[...]\n" + text.substring(text.length() - MAX_SHARE + 2000));

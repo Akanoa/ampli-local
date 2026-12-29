@@ -52,13 +52,13 @@ jobs:
         if: steps.cle.outputs.prete == 'oui'
         run: |
           APKTOOL="$RUNNER_TEMP/apktool.jar" ./build.sh
-          apksigner verify --min-sdk-version 26 --print-certs build/Ampli-Local-test.apk | grep "$EMPREINTE"
+          apksigner verify --min-sdk-version 26 --print-certs build/Everamp.apk | grep "$EMPREINTE"
 
       - uses: actions/upload-artifact@v4
         if: steps.cle.outputs.prete == 'oui'
         with:
-          name: Ampli-Local-test
-          path: build/Ampli-Local-test.apk
+          name: Everamp
+          path: build/Everamp.apk
           if-no-files-found: error
 
   # Une version est publiée une seule fois, quand son numéro change dans AndroidManifest.xml.
@@ -74,7 +74,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: Ampli-Local-test
+          name: Everamp
 
       - name: Publication
         env:
@@ -91,7 +91,7 @@ jobs:
             echo "::error::Ajoutez une section « ## $VERSION » dans CHANGELOG.md."
             exit 1
           fi
-          gh release create "v$VERSION" Ampli-Local-test.apk --target "$GITHUB_SHA" --title "Ampli Local $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" Everamp.apk --target "$GITHUB_SHA" --title "Everamp $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 
 env:
   # Empreinte SHA-256 du certificat, publique.
