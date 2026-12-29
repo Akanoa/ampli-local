@@ -2,7 +2,7 @@
 
 # Ampli Local
 
-A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.21.
+A small Android app to control a Spark 40 amp over Bluetooth, with no account, no server and no Internet access. Test version 0.22.
 
 The goal is to keep the amp usable even if the original app or its servers disappear one day.
 
@@ -26,9 +26,9 @@ Download `Ampli-Local-test.apk` from the [latest release](../../releases/latest)
 
 ## Languages
 
-The app follows the phone's language: French, or English for everything else. You can switch on the home screen.
+The app follows the phone's language: French, or English for everything else. You can change it in the Options tab.
 
-To add a language, translate the table in `assets/www/i18n.js`. `node tests/test.js` reports any missing text. The log is always in English, so it can be shared.
+To add a language, translate the table in `assets/www/i18n.js`. `node tests/test.js` reports any missing text. The developer log (Options, Advanced) is always in English, so it can be shared.
 
 ## Layout
 

@@ -232,6 +232,11 @@ input[type="range"]:active::-webkit-slider-thumb { border-color: var(--amber); }
 .playing .logo { flex: none; min-height: 52px; padding: 0; margin-right: 12px; border: 0; background: none; }
 .playing .logo .art { display: block; }
 
+/* ---------- options ---------- */
+.options { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
+.options button:first-child { grid-column: 1 / -1; }
+.options button[aria-pressed="true"] { border-color: var(--amber); background: #3a2b16; }
+
 /* ---------- journal ---------- */
 #log-text {
   background: var(--panel); border: 1px solid var(--line); border-radius: 8px;

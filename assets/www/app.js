@@ -437,7 +437,7 @@
       if (ready) ready();
     }, function (e) {
       if (link !== 'reading') return;
-      linkMessage = t('Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, puis réessayez. Si cela continue, envoyez le journal.');
+      linkMessage = t('Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, puis réessayez. Si cela continue, partagez le journal, dans Options.');
       log('! could not read the amp: ' + e.message);
       disconnect();
     });
@@ -515,6 +515,7 @@
   /** Bouton retour d'Android : vrai si l'appui a été utilisé ici. */
   window.onBack = function () {
     if (!$('sheet').hidden) { closeSheet(); return true; }
+    if (view === 'log') { show('options'); return true; }
     if (view !== 'amp') { show('amp'); return true; }
     return false;
   };
@@ -523,9 +524,9 @@
 
   function show(name) {
     view = name;
-    ['amp', 'presets', 'log'].forEach(function (v) { $('view-' + v).hidden = v !== name; });
+    ['amp', 'presets', 'options', 'log'].forEach(function (v) { $('view-' + v).hidden = v !== name; });
     document.querySelectorAll('#tabs button').forEach(function (b) {
-      if (b.getAttribute('data-view') === name) b.setAttribute('aria-current', 'page');
+      if (b.getAttribute('data-view') === (name === 'log' ? 'options' : name)) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
     render();
@@ -536,6 +537,7 @@
     renderTop();
     if (view === 'amp') renderAmp();
     else if (view === 'presets') renderPresets();
+    else if (view === 'options') renderOptions();
     else renderLog();
   }
 
@@ -591,22 +593,6 @@
       native ? button(t('Chercher l’ampli'), scan, settings.last ? null : 'main') : null,
       button(t('Mode sans ampli'), startFresh, native ? null : 'main')
     ]));
-    root.appendChild(h('h2', {}, t('À propos')));
-    root.appendChild(h('p', { 'class': 'dim small' },
-      t('Version de test {0}, prévue pour le Spark 40. Cette appli n’a pas l’autorisation d’accéder à Internet. Elle n’est ni faite ni approuvée par Positive Grid.',
-        native ? native.version() : '')));
-    root.appendChild(h('p', { 'class': 'dim small' },
-      t('D’après les projets libres Spark de Paul Hamshere (Apache 2.0) et Ignitron de stangreg (BSD 3 clauses).')));
-    // Écrit dans la langue proposée, pour être compris par ceux qui la cherchent.
-    var other = window.I18n.lang === 'fr' ? 'en' : 'fr';
-    root.appendChild(stack([h('button', { 'class': 'quiet', lang: other, onclick: function () {
-      settings.lang = other;
-      save('settings.json', JSON.stringify(settings));
-      linkMessage = null;
-      useLanguage(other);
-      $('view-log').textContent = '';
-      render();
-    } }, other === 'en' ? 'Switch to English' : 'Passer en français')]));
   }
 
   function renderControls(root) {
@@ -1168,11 +1154,49 @@
     toast(added > 1 ? t('{0} presets importés.', added) : added ? t('1 preset importé.') : t('Ces presets étaient déjà là.'));
   }
 
+  // ---------------------------------------------------------------- options
+
+  function renderOptions() {
+    var root = $('view-options');
+    root.textContent = '';
+
+    root.appendChild(h('h2', {}, t('Langue')));
+    var names = window.I18n.names;
+    root.appendChild(h('div', { 'class': 'options', role: 'group', 'aria-label': t('Langue') }, [null].concat(Object.keys(names)).map(function (code) {
+      return h('button', {
+        // Chaque langue est écrite dans la sienne, pour être reconnue par ceux qui la cherchent.
+        lang: code, 'aria-pressed': String((settings.lang || null) === code), onclick: function () { setLanguage(code); }
+      }, code ? names[code] : t('Celle du téléphone'));
+    })));
+
+    root.appendChild(h('h2', {}, t('À propos')));
+    root.appendChild(h('p', { 'class': 'dim small' },
+      t('Version de test {0}, prévue pour le Spark 40. Cette appli n’a pas l’autorisation d’accéder à Internet. Elle n’est ni faite ni approuvée par Positive Grid.',
+        native ? native.version() : '')));
+    root.appendChild(h('p', { 'class': 'dim small' },
+      t('D’après les projets libres Spark de Paul Hamshere (Apache 2.0) et Ignitron de stangreg (BSD 3 clauses).')));
+
+    root.appendChild(h('h2', {}, t('Avancé')));
+    root.appendChild(stack([button(t('Journal pour développeurs'), function () { show('log'); }, 'quiet')]));
+  }
+
+  /** @param code langue voulue, ou null pour suivre le téléphone */
+  function setLanguage(code) {
+    if (code) settings.lang = code;
+    else delete settings.lang;
+    save('settings.json', JSON.stringify(settings));
+    useLanguage(settings.lang);
+    linkMessage = null;                // écrit dans l'ancienne langue
+    $('view-log').textContent = '';
+    render();
+  }
+
   // ---------------------------------------------------------------- journal
 
   function renderLog() {
     var root = $('view-log');
     if (!$('log-text')) {
+      root.appendChild(h('h1', {}, t('Journal pour développeurs')));
       root.appendChild(h('p', { 'class': 'dim' },
         t('Les échanges avec l’ampli. En cas de problème, partagez ce texte pour qu’on trouve la cause. Il contient les noms et réglages des presets.')));
       root.appendChild(stack([button(t('Partager le journal'), function () {
@@ -1181,6 +1205,7 @@
         if (native) native.shareText(text, t('Partager le journal'));
         else toast(t('Disponible dans l’appli Android.'));
       })]));
+      root.appendChild(stack([button(t('Retour aux options'), function () { show('options'); }, 'quiet')]));
       root.appendChild(h('pre', { id: 'log-text' }));
     }
     scheduleLog();
@@ -1207,7 +1232,7 @@
     var crash = native.takeCrash();
     if (crash) {
       log('! the app had stopped:\n' + crash);
-      linkMessage = t('L’appli s’est arrêtée la dernière fois. Le détail est dans le journal.');
+      linkMessage = t('L’appli s’est arrêtée la dernière fois. Le détail est dans le journal, dans Options.');
     }
   }
   render();

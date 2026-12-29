@@ -3,6 +3,18 @@
 The `APK` workflow publishes the section of the current version as a release.
 Le workflow `APK` publie la section de la version en cours dans les « Releases ».
 
+## 0.22
+
+- The third tab is now Options: language, about, and the developer log under Advanced
+- The home screen only keeps what you need to get started
+
+**En français**
+
+- Le troisième onglet devient Options : langue, à propos, et le journal pour développeurs dans Avancé
+- L'accueil ne garde que ce qui sert à commencer
+
+Test version: checked with a simulated amp, not yet with a real Spark 40.
+
 ## 0.21
 
 - The app is now available in English. It follows the phone's language, and you can switch on the home screen

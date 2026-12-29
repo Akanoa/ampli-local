@@ -77,6 +77,7 @@ def main():
 
         shot("1-accueil")
         check("écran d'accueil", "Allumez l’ampli" in text("main"))
+        check("accueil : ni langue, ni journal, ni mentions", not any(w in text("#view-amp") for w in ("English", "Journal", "Positive Grid")))
         page.click("text=Chercher l’ampli")
         page.wait_for_selector("text=Choisissez votre ampli")
         names = page.locator(".device").all_inner_texts()
@@ -355,13 +356,18 @@ def main():
         page.click("text=Exporter tout")
         check("exportation", page.evaluate("JSON.parse(exported).presets.length") == len(lib()) and len(lib()) == total + 3)
 
-        page.click("#tabs >> text=Journal")
+        page.click("#tabs >> text=Options")
+        shot("8-options")
+        check("options : langue, à propos, puis journal", all(w in text("#view-options") for w in ("Langue", "Celle du téléphone", "Positive Grid", "Journal pour développeurs")))
+        page.click("text=Journal pour développeurs")
+        check("journal : l'onglet Options reste actif", page.get_attribute("#tabs [data-view=options]", "aria-current") == "page")
         page.wait_for_timeout(300)
         shot("8-journal")
         page.click("text=Partager le journal")
         check("journal partagé", "0211" in page.evaluate("shared") and "Firmware 1.7.9.3" in page.evaluate("shared"))
         check("aucune erreur dans le journal", "ERREUR" not in page.evaluate("shared"))
 
+        check("bouton retour : du journal aux options", page.evaluate("onBack()") is True and page.is_visible("#view-options") and not page.is_visible("#view-log"))
         check("bouton retour : revient à l'ampli", page.evaluate("onBack()") is True and page.is_visible("#view-amp"))
         check("bouton retour : quitte ensuite", page.evaluate("onBack()") is False)
 
@@ -543,7 +549,7 @@ def main():
               const table = I18n.tables.en, out = [];
               const look = (s) => { s = (s || '').trim(); if (s && ((s in table && table[s] !== s) || /[éèêàùçœÉÀ«»]| [:;?!]/.test(s))) out.push(s); };
               document.querySelectorAll('body *').forEach((e) => {
-                if (e.closest('script, #log-text, [lang=fr]')) return;
+                if (e.closest('script, #log-text, [lang=fr], [lang=en]:not(html)')) return;
                 e.childNodes.forEach((n) => { if (n.nodeType === 3) look(n.textContent); });
                 ['aria-label', 'placeholder', 'title'].forEach((a) => look(e.getAttribute(a)));
               });
@@ -567,7 +573,9 @@ def main():
             en.click("text=Change the logo")
             seen("4-logo" + suffix)
             en.click("text=Done")
-            en.click("#tabs >> text=Log")
+            en.click("#tabs >> text=Options")
+            seen("5a-options" + suffix)
+            en.click("text=Developer log")
             seen("5-journal" + suffix)
             en.click("#tabs >> text=Sound")
             en.click("text=Use without an amp")
@@ -632,9 +640,17 @@ def main():
         seen("19-coupure")
         check("anglais : aucun texte français, rien ne déborde : " + json.dumps(leftovers, ensure_ascii=False)[:600], not leftovers)
         check("anglais : langue de la page et point décimal", en.evaluate("document.documentElement.lang") == "en")
-        en.click("text=Passer en français")
-        check("bascule en français, retenue", "Allumez l’ampli" in en.inner_text("#view-amp") and en.inner_text("#tabs").split()[0] == "Son"
-              and en.evaluate("JSON.parse(disk['settings.json']).lang") == "fr" and "Switch to English" in en.inner_text("#view-amp"))
+        lang = lambda: en.evaluate("JSON.parse(disk['settings.json'] || '{}').lang || null")
+        en.click("#tabs >> text=Options")
+        check("langue : suit d'abord le téléphone", en.inner_text(".options [aria-pressed=true]") == "Same as the phone")
+        en.click(".options >> text=Français")
+        check("langue : français choisi et retenu", lang() == "fr" and "À propos" in en.inner_text("#view-options")
+              and en.inner_text("#tabs").split()[0] == "Son" and en.inner_text(".options [aria-pressed=true]") == "Français")
+        en.click("text=Journal pour développeurs")
+        check("langue : le journal suit aussi", "Partager le journal" in en.inner_text("#view-log"))
+        en.click("text=Retour aux options")
+        en.click(".options >> text=Celle du téléphone")
+        check("langue : retour à celle du téléphone", lang() is None and "About" in en.inner_text("#view-options"))
 
         check("aucune erreur JavaScript : " + "; ".join(errors), not errors)
         browser.close()

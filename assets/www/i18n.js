@@ -13,7 +13,7 @@
     'Non connecté': 'Not connected', 'Recherche de l’ampli…': 'Looking for the amp…', 'Connexion…': 'Connecting…',
     'Ouverture…': 'Opening…', 'Lecture des presets…': 'Reading presets…', 'Connecté': 'Connected', 'Aucun son': 'No sound output',
     'Sans ampli': 'Without amp', 'Quitter': 'Exit', 'Déconnecter': 'Disconnect', 'Annuler': 'Cancel',
-    'Son': 'Sound', 'Mes presets': 'My presets', 'Journal': 'Log',
+    'Son': 'Sound', 'Mes presets': 'My presets', 'Options': 'Options',
 
     // connexion
     'Lecture des réglages de l’ampli…': 'Reading the amp’s settings…', 'Connexion à l’ampli…': 'Connecting to the amp…',
@@ -24,17 +24,16 @@
     'Fermez d’abord l’appli d’origine : l’ampli n’accepte qu’un téléphone à la fois. Baissez aussi le volume pour ce premier essai.':
       'Close the original app first: the amp accepts only one phone at a time. Turn the volume down too for this first try.',
     'Reconnecter {0}': 'Reconnect {0}', 'Chercher l’ampli': 'Find the amp', 'Mode sans ampli': 'Use without an amp',
-    'À propos': 'About',
     'Version de test {0}, prévue pour le Spark 40. Cette appli n’a pas l’autorisation d’accéder à Internet. Elle n’est ni faite ni approuvée par Positive Grid.':
       'Test version {0}, made for the Spark 40. This app has no permission to access the Internet. It is neither made nor endorsed by Positive Grid.',
     'D’après les projets libres Spark de Paul Hamshere (Apache 2.0) et Ignitron de stangreg (BSD 3 clauses).':
       'Based on the open-source projects Spark by Paul Hamshere (Apache 2.0) and Ignitron by stangreg (BSD 3-Clause).',
-    'Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, puis réessayez. Si cela continue, envoyez le journal.':
-      'Connected, but the amp isn’t answering. Close the original app if it is open, then try again. If this keeps happening, send the log.',
+    'Connecté, mais l’ampli ne répond pas. Fermez l’appli d’origine si elle est ouverte, puis réessayez. Si cela continue, partagez le journal, dans Options.':
+      'Connected, but the amp isn’t answering. Close the original app if it is open, then try again. If this keeps happening, share the log, in Options.',
     'Aucun ampli trouvé. Vérifiez qu’il est allumé, proche, et que l’appli d’origine est fermée.':
       'No amp found. Check that it is on and nearby, and that the original app is closed.',
     'La connexion avec l’ampli a été perdue.': 'The connection to the amp was lost.',
-    'L’appli s’est arrêtée la dernière fois. Le détail est dans le journal.': 'The app stopped unexpectedly last time. Details are in the log.',
+    'L’appli s’est arrêtée la dernière fois. Le détail est dans le journal, dans Options.': 'The app stopped unexpectedly last time. Details are in the log, in Options.',
 
     // écran Son
     'Boutons de l’ampli': 'Amp buttons', 'Illisible': 'Unreadable', 'Changer le logo de {0}': 'Change the logo of {0}',
@@ -92,7 +91,9 @@
     '{0} presets copiés.': '{0} presets copied.', '1 preset copié.': '1 preset copied.', '{0} presets importés.': '{0} presets imported.', '1 preset importé.': '1 preset imported.',
     'Ce fichier ne contient aucun preset lisible.': 'This file contains no readable presets.', 'Ces presets étaient déjà là.': 'These presets were already here.',
 
-    // journal
+    // options et journal
+    'Langue': 'Language', 'Celle du téléphone': 'Same as the phone', 'À propos': 'About', 'Avancé': 'Advanced',
+    'Journal pour développeurs': 'Developer log', 'Retour aux options': 'Back to options',
     'Rien pour le moment.': 'Nothing yet.', 'Partager le journal': 'Share the log',
     'Les échanges avec l’ampli. En cas de problème, partagez ce texte pour qu’on trouve la cause. Il contient les noms et réglages des presets.':
       'Messages exchanged with the amp. If something goes wrong, share this text to help find the cause. It contains preset names and settings.',
@@ -108,7 +109,7 @@
     'Android bloque l’accès aux appareils à proximité. Autorisez-le dans Réglages > Applications > Ampli Local > Autorisations.':
       'Android is blocking access to nearby devices. Allow it in Settings > Apps > Ampli Local > Permissions.',
     'Ce téléphone n’a pas de Bluetooth.': 'This phone has no Bluetooth.', 'Activez le Bluetooth pour joindre l’ampli.': 'Turn on Bluetooth to reach the amp.',
-    'Le Bluetooth du téléphone a renvoyé une erreur. Le détail est dans le journal.': 'The phone’s Bluetooth returned an error. Details are in the log.',
+    'Le Bluetooth du téléphone a renvoyé une erreur. Le détail est dans le journal, dans Options.': 'The phone’s Bluetooth returned an error. Details are in the log, in Options.',
     'Activez la localisation du téléphone : cette version d’Android l’exige pour chercher des appareils Bluetooth.':
       'Turn on the phone’s location: this version of Android needs it to search for Bluetooth devices.',
     'Ce fichier n’a pas pu être lu.': 'This file could not be read.', 'Presets exportés.': 'Presets exported.',

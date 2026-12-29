@@ -2,7 +2,7 @@
 
 # Ampli Local
 
-Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.21.
+Petite appli Android pour piloter un Spark 40 en Bluetooth, sans compte, sans serveur et sans accès à Internet. Version de test 0.22.
 
 Projet indépendant, ni fait ni approuvé par Positive Grid. Il ne contient aucun code ni contenu de leur appli.
 
@@ -33,7 +33,7 @@ Les effets des packs payants ne sont pas proposés et rien n'est fait pour les d
 
 L'interface et le protocole sont en JavaScript simple, sans dépendance : ils peuvent être repris sur un autre système si Android change.
 
-L'appli suit la langue du téléphone : français, ou anglais pour toutes les autres. On peut en changer sur l'accueil. Pour ajouter une langue, traduisez la table de `assets/www/i18n.js` ; `node tests/test.js` signale les textes oubliés. Le journal est toujours en anglais, pour pouvoir être partagé.
+L'appli suit la langue du téléphone : français, ou anglais pour toutes les autres. On peut en changer dans l'onglet Options. Pour ajouter une langue, traduisez la table de `assets/www/i18n.js` ; `node tests/test.js` signale les textes oubliés. Le journal pour développeurs (Options, Avancé) est toujours en anglais, pour pouvoir être partagé.
 
 ## Construire et tester
 
