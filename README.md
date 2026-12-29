@@ -40,6 +40,16 @@ python3 tests/ui_test.py
 
 L'APK est signé avec `cle-de-test.jks` (mot de passe `amplilocal`), qui n'est pas dans le dépôt. Copiez la vôtre ici avant de construire : une mise à jour signée avec une autre clé obligerait à désinstaller l'appli, donc à perdre ses presets. Sans ce fichier, `build.sh` en crée une nouvelle. C'est une clé de test ; créez-en une privée avant de diffuser l'appli.
 
+### Sur GitHub
+
+À chaque envoi sur `main`, le workflow `APK` lance `tests/test.js` puis construit l'APK signé, à télécharger en bas de la page de l'exécution. La clé vient du secret `CLE_DE_SIGNATURE` (Settings, Secrets and variables, Actions), qui contient `cle-de-test.jks` en base64 :
+
+```
+base64 -w0 cle-de-test.jks
+```
+
+Sans ce secret, seuls les tests sont lancés.
+
 ## Format des presets
 
 ```json
