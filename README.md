@@ -52,6 +52,13 @@ L'APK est signé avec `cle-de-test.jks` (mot de passe `amplilocal`), qui n'est p
 
 Il faut 7 effets, dans l'ordre noise gate, compresseur, saturation, ampli, modulation, delay, réverbe. Les réglages vont de 0 à 1.
 
-## Sources du protocole
+## Licence
 
-Voir `assets/www/licences.txt`.
+Ampli Local est sous licence [MIT](LICENSE).
+
+Il s'appuie sur deux projets libres, qui gardent leur propre licence :
+
+- [Spark](https://github.com/paulhamsh/Spark) de Paul Hamshere, [Apache 2.0](licences-tiers/Spark-Apache-2.0.txt) : description du protocole Bluetooth et enregistrements utilisés dans les tests
+- [Ignitron](https://github.com/stangreg/Ignitron) de stangreg, [BSD 3 clauses](licences-tiers/Ignitron-BSD-3-Clause.txt) : noms des effets et de leurs réglages, traduits en français
+
+L'appli embarque ces mentions dans `assets/www/licences.txt`.
