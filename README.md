@@ -50,6 +50,8 @@ base64 -w0 cle-de-test.jks
 
 Sans ce secret, seuls les tests sont lancés.
 
+Quand le numéro de version change dans `AndroidManifest.xml`, l'APK est aussi publié dans les « Releases », avec la section correspondante de `NOUVEAUTES.md`.
+
 ## Format des presets
 
 ```json

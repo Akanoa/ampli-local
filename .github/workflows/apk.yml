@@ -1,4 +1,4 @@
-# Teste le code, puis construit l'APK signé.
+# Teste le code, construit l'APK signé, puis publie chaque nouvelle version dans les « Releases ».
 # La clé vient du secret APK_SIGNING_KEY (cle-de-test.jks en base64), voir README.md.
 name: APK
 
@@ -13,6 +13,8 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-24.04
+    outputs:
+      construit: ${{ steps.cle.outputs.prete }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,6 +60,38 @@ jobs:
           name: Ampli-Local-test
           path: build/Ampli-Local-test.apk
           if-no-files-found: error
+
+  # Une version est publiée une seule fois, quand son numéro change dans AndroidManifest.xml.
+  publication:
+    needs: apk
+    if: needs.apk.outputs.construit == 'oui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: publication
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Ampli-Local-test
+
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/.*versionName="\([0-9.]*\).*/\1/p' AndroidManifest.xml)
+          [ -n "$VERSION" ] || { echo "::error::Version introuvable dans AndroidManifest.xml."; exit 1; }
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::notice::La version $VERSION est déjà publiée."
+            exit 0
+          fi
+          awk -v titre="## $VERSION" '/^## /{ici = ($0 == titre); next} ici' NOUVEAUTES.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::Ajoutez une section « ## $VERSION » dans NOUVEAUTES.md."
+            exit 1
+          fi
+          gh release create "v$VERSION" Ampli-Local-test.apk --target "$GITHUB_SHA" --title "Ampli Local $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 
 env:
   # Empreinte SHA-256 du certificat, publique.
