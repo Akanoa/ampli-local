@@ -42,7 +42,7 @@ L'APK est signé avec `cle-de-test.jks` (mot de passe `amplilocal`), qui n'est p
 
 ### Sur GitHub
 
-À chaque envoi sur `main`, le workflow `APK` lance `tests/test.js` puis construit l'APK signé, à télécharger en bas de la page de l'exécution. La clé vient du secret `CLE_DE_SIGNATURE` (Settings, Secrets and variables, Actions), qui contient `cle-de-test.jks` en base64 :
+À chaque envoi sur `main`, le workflow `APK` lance `tests/test.js` puis construit l'APK signé, à télécharger en bas de la page de l'exécution. La clé vient du secret `APK_SIGNING_KEY` (Settings, Secrets and variables, Actions), qui contient `cle-de-test.jks` en base64 :
 
 ```
 base64 -w0 cle-de-test.jks

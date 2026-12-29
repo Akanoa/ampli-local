@@ -1,5 +1,5 @@
 # Teste le code, puis construit l'APK signé.
-# La clé vient du secret CLE_DE_SIGNATURE (cle-de-test.jks en base64), voir README.md.
+# La clé vient du secret APK_SIGNING_KEY (cle-de-test.jks en base64), voir README.md.
 name: APK
 
 on:
@@ -22,18 +22,18 @@ jobs:
       - name: Clé de signature
         id: cle
         env:
-          CLE_DE_SIGNATURE: ${{ secrets.CLE_DE_SIGNATURE }}
+          APK_SIGNING_KEY: ${{ secrets.APK_SIGNING_KEY }}
         run: |
-          if [ -z "$CLE_DE_SIGNATURE" ]; then
-            echo "::warning::Le secret CLE_DE_SIGNATURE n'existe pas encore : l'APK n'est pas construit."
+          if [ -z "$APK_SIGNING_KEY" ]; then
+            echo "::warning::Le secret APK_SIGNING_KEY n'existe pas encore : l'APK n'est pas construit."
             # Lancé à la main, on attend un APK : l'absence de clé est alors une erreur.
             [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]
             exit
           fi
-          printf '%s' "$CLE_DE_SIGNATURE" | base64 --decode --ignore-garbage > cle-de-test.jks
+          printf '%s' "$APK_SIGNING_KEY" | base64 --decode --ignore-garbage > cle-de-test.jks
           # Une clé mal copiée ou différente donnerait un APK impossible à installer par-dessus l'ancien.
           if ! keytool -list -v -keystore cle-de-test.jks -storepass amplilocal 2>/dev/null | tr -d ':' | grep -qi "$EMPREINTE"; then
-            echo "::error::CLE_DE_SIGNATURE ne contient pas la bonne clé. Recopiez le fichier en entier."
+            echo "::error::APK_SIGNING_KEY ne contient pas la bonne clé. Recopiez le fichier en entier."
             exit 1
           fi
           echo "prete=oui" >> "$GITHUB_OUTPUT"
